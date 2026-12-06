@@ -48,6 +48,9 @@ doc_events = {
 	"Journal Entry": {
 		"validate": "erpnext_tr.kmh.validate_kmh_on_payment",
 	},
+	"Bank": {
+		"validate": "erpnext_tr.banks.validate_bank",
+	},
 }
 
 fixtures = [
@@ -67,6 +70,9 @@ fixtures = [
 					"Company-custom_maliyet_yontemi",
 					"Bank Account-custom_kmh_hesabi",
 					"Bank Account-custom_kmh_limiti",
+					"Bank-custom_tcmb_banka_kodu",
+					"Bank-disabled",
+					"Bank-custom_tcmb_listesinde_yok",
 					"Sales Invoice Item-custom_tevkifat_orani",
 					"Sales Invoice Item-custom_istisna_kodu",
 					"Sales Invoice Item-custom_iade_hakki",
