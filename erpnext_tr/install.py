@@ -22,7 +22,10 @@ def after_migrate() -> None:
 		setup_vuk_report_templates,
 	)
 
+	from erpnext_tr.banks import sync_banks
+
 	setup_custom_fields()
+	sync_banks()
 	load_tax_offices_from_csv()
 	setup_tevkifat_rates()
 	setup_closing_chains()
