@@ -263,6 +263,34 @@ def get_custom_fields() -> dict[str, list[dict[str, Any]]]:
 				"insert_after": "custom_kmh_hesabi",
 			},
 		],
+		"Bank": [
+			{
+				"fieldname": "custom_tcmb_banka_kodu",
+				"label": "TCMB Kurum / Banka Kodu",
+				"fieldtype": "Data",
+				"length": 4,
+				"unique": 1,
+				"in_list_view": 1,
+				"in_standard_filter": 1,
+				"description": "TCMB EFT / FAST katılımcı kodu, dört hane (ör. 0010).",
+				"insert_after": "bank_name",
+			},
+			{
+				"fieldname": "disabled",
+				"label": "Devre Dışı",
+				"fieldtype": "Check",
+				"insert_after": "custom_tcmb_banka_kodu",
+			},
+			{
+				"fieldname": "custom_tcmb_listesinde_yok",
+				"label": "TCMB Listesinde Yok",
+				"fieldtype": "Check",
+				"read_only": 1,
+				"description": "Banka güncel banka listesinde yok (kapanmış ya da birleşmiş). "
+				"Listeden çıktığında Devre Dışı da işaretlenir; yeniden etkinleştirilirse öyle kalır.",
+				"insert_after": "disabled",
+			},
+		],
 		"Sales Invoice Item": item_fields,
 		"Purchase Invoice Item": item_fields,
 	}
@@ -525,7 +553,10 @@ def load_tax_offices_from_csv() -> int:
 
 
 def after_install() -> None:
+	from erpnext_tr.banks import sync_banks
+
 	setup_custom_fields()
+	sync_banks()
 	load_tax_offices_from_csv()
 	setup_tevkifat_rates()
 	setup_closing_chains()
