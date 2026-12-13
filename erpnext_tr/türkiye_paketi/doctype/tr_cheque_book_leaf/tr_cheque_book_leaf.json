@@ -1,0 +1,70 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "seri_no",
+  "durum",
+  "cek_senet",
+  "kullanim_tarihi",
+  "aciklama"
+ ],
+ "fields": [
+  {
+   "fieldname": "seri_no",
+   "fieldtype": "Data",
+   "label": "Seri No",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "durum",
+   "fieldtype": "Select",
+   "label": "Durum",
+   "options": "Boş\nKullanıldı\nİptal\nKayıp",
+   "default": "Boş",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "cek_senet",
+   "fieldtype": "Link",
+   "label": "Çek",
+   "options": "TR Cheque Note",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "kullanim_tarihi",
+   "fieldtype": "Date",
+   "label": "Kullanım Tarihi",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "aciklama",
+   "fieldtype": "Data",
+   "label": "Açıklama",
+   "in_list_view": 1,
+   "columns": 2
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Türkiye Paketi",
+ "name": "TR Cheque Book Leaf",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "istable": 1,
+ "editable_grid": 1
+}

@@ -1,0 +1,208 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sirket",
+  "tarih",
+  "oran",
+  "gun_bazi",
+  "cb_1",
+  "alacak",
+  "borc",
+  "cek_dahil",
+  "ters_kayit_tarihi",
+  "sb_toplam",
+  "alacak_reeskontu",
+  "borc_reeskontu",
+  "cb_2",
+  "yevmiye",
+  "ters_yevmiye",
+  "sb_satir",
+  "satirlar",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "sirket",
+   "fieldtype": "Link",
+   "label": "Şirket",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "remember_last_selected_value": 1
+  },
+  {
+   "fieldname": "tarih",
+   "fieldtype": "Date",
+   "label": "Değerleme Günü",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Genellikle dönem / yıl sonu."
+  },
+  {
+   "fieldname": "oran",
+   "fieldtype": "Percent",
+   "label": "Yıllık Oran (%)",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "gun_bazi",
+   "fieldtype": "Select",
+   "label": "Gün Bazı",
+   "options": "360\n365",
+   "default": "360"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "alacak",
+   "fieldtype": "Check",
+   "label": "Alacak Senetleri (122 / 657)",
+   "default": "1"
+  },
+  {
+   "fieldname": "borc",
+   "fieldtype": "Check",
+   "label": "Borç Senetleri (322 / 647)",
+   "default": "1"
+  },
+  {
+   "fieldname": "cek_dahil",
+   "fieldtype": "Check",
+   "label": "Vadeli Çekler Dahil",
+   "default": "1"
+  },
+  {
+   "fieldname": "ters_kayit_tarihi",
+   "fieldtype": "Date",
+   "label": "Ters Kayıt Tarihi",
+   "description": "Boş değilse bu tarihte ters (iptal) yevmiyesi oluşturulur; genellikle değerleme gününün ertesi günü."
+  },
+  {
+   "fieldname": "sb_toplam",
+   "fieldtype": "Section Break",
+   "label": "Toplamlar"
+  },
+  {
+   "fieldname": "alacak_reeskontu",
+   "fieldtype": "Currency",
+   "label": "Alacak Reeskontu",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "borc_reeskontu",
+   "fieldtype": "Currency",
+   "label": "Borç Reeskontu",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "yevmiye",
+   "fieldtype": "Link",
+   "label": "Yevmiye",
+   "options": "Journal Entry",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "ters_yevmiye",
+   "fieldtype": "Link",
+   "label": "Ters Kayıt Yevmiyesi",
+   "options": "Journal Entry",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sb_satir",
+   "fieldtype": "Section Break",
+   "label": "Belgeler"
+  },
+  {
+   "fieldname": "satirlar",
+   "fieldtype": "Table",
+   "label": "Belgeler",
+   "options": "TR Rediscount Line",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "TR Rediscount",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Türkiye Paketi",
+ "name": "TR Rediscount",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "is_submittable": 1,
+ "autoname": "RSK-.YYYY.-.####",
+ "naming_rule": "Expression (old style)",
+ "title_field": "tarih"
+}

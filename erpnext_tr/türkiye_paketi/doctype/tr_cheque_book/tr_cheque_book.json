@@ -1,0 +1,198 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sirket",
+  "banka_hesabi",
+  "banka",
+  "hesap",
+  "cb_1",
+  "alis_tarihi",
+  "durum",
+  "bos_yaprak",
+  "kullanilan_yaprak",
+  "sb_seri",
+  "seri_on_eki",
+  "baslangic_no",
+  "cb_2",
+  "yaprak_sayisi",
+  "hane",
+  "sb_yaprak",
+  "yapraklar",
+  "aciklama"
+ ],
+ "fields": [
+  {
+   "fieldname": "sirket",
+   "fieldtype": "Link",
+   "label": "Şirket",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "remember_last_selected_value": 1
+  },
+  {
+   "fieldname": "banka_hesabi",
+   "fieldtype": "Link",
+   "label": "Banka Hesabı",
+   "options": "Bank Account",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "banka",
+   "fieldtype": "Link",
+   "label": "Banka",
+   "options": "Bank",
+   "read_only": 1,
+   "fetch_from": "banka_hesabi.bank"
+  },
+  {
+   "fieldname": "hesap",
+   "fieldtype": "Link",
+   "label": "Muhasebe Hesabı",
+   "options": "Account",
+   "read_only": 1,
+   "fetch_from": "banka_hesabi.account"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "alis_tarihi",
+   "fieldtype": "Date",
+   "label": "Teslim Alma Tarihi",
+   "default": "Today",
+   "reqd": 1
+  },
+  {
+   "fieldname": "durum",
+   "fieldtype": "Select",
+   "label": "Durum",
+   "options": "Aktif\nBitti\nİptal",
+   "default": "Aktif",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "bos_yaprak",
+   "fieldtype": "Int",
+   "label": "Boş Yaprak",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "kullanilan_yaprak",
+   "fieldtype": "Int",
+   "label": "Kullanılan Yaprak",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_seri",
+   "fieldtype": "Section Break",
+   "label": "Seri Numaraları"
+  },
+  {
+   "fieldname": "seri_on_eki",
+   "fieldtype": "Data",
+   "label": "Seri Ön Eki",
+   "description": "Seri numarasının sabit harf/rakam kısmı (varsa)."
+  },
+  {
+   "fieldname": "baslangic_no",
+   "fieldtype": "Int",
+   "label": "İlk Yaprak No",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "yaprak_sayisi",
+   "fieldtype": "Int",
+   "label": "Yaprak Sayısı",
+   "reqd": 1,
+   "default": "25"
+  },
+  {
+   "fieldname": "hane",
+   "fieldtype": "Int",
+   "label": "Numara Hane Sayısı",
+   "default": "7",
+   "description": "Sıra numarası bu hane sayısına sıfırla tamamlanır."
+  },
+  {
+   "fieldname": "sb_yaprak",
+   "fieldtype": "Section Break",
+   "label": "Yapraklar"
+  },
+  {
+   "fieldname": "yapraklar",
+   "fieldtype": "Table",
+   "label": "Yapraklar",
+   "options": "TR Cheque Book Leaf"
+  },
+  {
+   "fieldname": "aciklama",
+   "fieldtype": "Small Text",
+   "label": "Açıklama"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Türkiye Paketi",
+ "name": "TR Cheque Book",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "KRN-.YYYY.-.####",
+ "naming_rule": "Expression (old style)",
+ "search_fields": "banka_hesabi,seri_on_eki,baslangic_no",
+ "title_field": "banka_hesabi"
+}

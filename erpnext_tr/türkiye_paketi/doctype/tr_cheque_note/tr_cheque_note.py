@@ -47,6 +47,8 @@ class TRChequeNote(Document):
 		self._validate_party_account()
 		self._validate_invoice()
 		self._validate_dates()
+		self._apply_karekod()
+		self._validate_cheque_book()
 		self._validate_bank()
 		for field, label in (("kesideci_vkn", _("Keşideci VKN/TCKN")), ("kefil_vkn", _("Avalist VKN/TCKN"))):
 			if self.get(field):
@@ -57,6 +59,11 @@ class TRChequeNote(Document):
 					validate_tax_id_value(self.get(field))
 				except frappe.ValidationError:
 					frappe.throw(_("{0} geçersiz: {1}").format(label, self.get(field)))
+		if self.kesideci_mersis:
+			from erpnext_tr.validations import validate_mersis_no
+
+			self.kesideci_mersis = str(self.kesideci_mersis).strip()
+			validate_mersis_no(self.kesideci_mersis)
 		if self.yon == cs.VERILEN and not self.kesideci:
 			self.kesideci = frappe.get_cached_value("Company", self.sirket, "company_name")
 		if self.belge_turu == cs.SENET:
@@ -118,6 +125,67 @@ class TRChequeNote(Document):
 				frappe.throw(_("{0} şirketin banka hesabı değil.").format(self.sirket_banka_hesabi))
 			self.banka = self.banka or ba.bank
 
+	def _apply_karekod(self) -> None:
+		"""Karekod girildiyse/değiştiyse boş alanları doldurur; dolu alanla çelişirse uyarır."""
+		if self.belge_turu != cs.CEK or not self.karekod:
+			return
+		before = self.get_doc_before_save()
+		if before and before.karekod == self.karekod and not self.is_new():
+			return
+		data = cs.karekod_ayristir(self.karekod, self.sirket)
+		mapping = {
+			"seri_no": "seri_no", "iban": "iban", "banka": "banka", "sube_kodu": "sube_kodu",
+			"hesap_no": "hesap_no", "mersis": "kesideci_mersis",
+		}
+		vkn = data.get("vkn") or data.get("tckn")
+		if vkn:
+			mapping_v = ("kesideci_vkn", vkn)
+		else:
+			mapping_v = None
+		conflicts = []
+		for src, dst in mapping.items():
+			val = data.get(src)
+			if not val:
+				continue
+			if not self.get(dst):
+				self.set(dst, val)
+			elif str(self.get(dst)).replace(" ", "") != str(val).replace(" ", ""):
+				conflicts.append(f"{dst}: {self.get(dst)} ≠ {val}")
+		if mapping_v:
+			if not self.kesideci_vkn:
+				self.kesideci_vkn = mapping_v[1]
+			elif self.kesideci_vkn != mapping_v[1]:
+				conflicts.append(f"kesideci_vkn: {self.kesideci_vkn} ≠ {mapping_v[1]}")
+		if conflicts:
+			frappe.msgprint(
+				_("Karekod ({0}) ile girilen bilgiler uyuşmuyor: {1}").format(data.get("kaynak"), "; ".join(conflicts)),
+				indicator="orange",
+				title=_("Karekod Uyuşmazlığı"),
+			)
+
+	def _validate_cheque_book(self) -> None:
+		if not self.cek_karnesi:
+			return
+		if self.yon != cs.VERILEN or self.belge_turu != cs.CEK:
+			self.cek_karnesi = None
+			return
+		book = frappe.db.get_value(cs.BOOK, self.cek_karnesi, ["sirket", "banka_hesabi", "durum"], as_dict=True)
+		if not book or book.sirket != self.sirket:
+			frappe.throw(_("Çek karnesi {0} bu şirkete ait değil.").format(self.cek_karnesi))
+		if book.durum == "İptal":
+			frappe.throw(_("Çek karnesi {0} iptal edilmiş.").format(self.cek_karnesi))
+		self.sirket_banka_hesabi = book.banka_hesabi
+		leaf = cs.find_leaf(self.cek_karnesi, self.seri_no)
+		if not leaf:
+			frappe.throw(
+				_("{0} karnesinde {1} yok.").format(
+					self.cek_karnesi, _("{0} seri numaralı yaprak").format(self.seri_no) if self.seri_no else _("boş yaprak")
+				)
+			)
+		if leaf.durum != "Boş" and leaf.cek_senet != self.name:
+			frappe.throw(_("{0} seri numaralı yaprak {1} ({2}).").format(leaf.seri_no, leaf.durum, leaf.cek_senet or ""))
+		self.seri_no = leaf.seri_no
+
 	def _check_duplicate(self) -> None:
 		if not self.seri_no:
 			return
@@ -138,16 +206,28 @@ class TRChequeNote(Document):
 	# ------------------------------------------------------------------ submit / cancel
 	def before_submit(self) -> None:
 		settings = cs.get_settings(self.sirket)
+		if self.yon == cs.VERILEN and self.belge_turu == cs.CEK and cint(settings.get("karne_zorunlu")) and not self.cek_karnesi:
+			frappe.throw(_("Ayarlar gereği verilen çek bir çek karnesi yaprağından seçilmelidir."), title=_("Çek Karnesi"))
+		self.son_sorgu = cs.check_inquiry_rule(self, settings)
 		pacc = cs.party_account(self.sirket, self.cari_tipi, self.cari, self.cari_hesabi)
 		durum = cs.PORTFOY if self.yon == cs.ALINAN else cs.VERILDI
 		acc = cs.status_account(settings, self.belge_turu, self.yon, durum, pacc)
 
 		je = None
+		self.damga_vergisi = 0
 		if not cint(self.acilis_kaydi):
+			legs = self._entry_legs(acc, pacc)
+			self.damga_vergisi = cs.damga_vergisi_tutari(settings, self.belge_turu, self.yon, self.tutar_tl)
+			if self.damga_vergisi:
+				ccy = frappe.get_cached_value("Company", self.sirket, "default_currency")
+				legs += [
+					cs.leg(cs.required_account(settings, "dv_gider_hesabi"), "dr", self.damga_vergisi, ccy, 1, remark=_("Damga vergisi")),
+					cs.leg(cs.required_account(settings, "dv_borc_hesabi"), "cr", self.damga_vergisi, ccy, 1, remark=_("Damga vergisi")),
+				]
 			je = cs.make_journal_entry(
 				self.sirket,
 				self.kayit_tarihi,
-				self._entry_legs(acc, pacc),
+				legs,
 				_("{0} {1} girişi: {2} ({3})").format(self.yon, self.belge_turu.lower(), self.cari_adi, self.name),
 				cheque_no=self.seri_no,
 				cheque_date=self.vade_tarihi,
@@ -161,6 +241,8 @@ class TRChequeNote(Document):
 		self.hesap = acc
 		self.giris_yevmiye = je
 		self.son_islem_tarihi = self.kayit_tarihi
+		if self.cek_karnesi:
+			cs.use_leaf(self.cek_karnesi, self.seri_no, self.name)
 
 	def _entry_legs(self, acc, pacc):
 		ccy, rate = self.para_birimi, flt(self.kur) or 1
@@ -187,13 +269,10 @@ class TRChequeNote(Document):
 
 	def on_cancel(self) -> None:
 		cs.cancel_journal_entry(self.giris_yevmiye)
+		if self.cek_karnesi:
+			cs.release_leaf(self.cek_karnesi, self.name)
 		for r in self.hareketler:
 			if not cint(r.iptal):
 				r.db_set("iptal", 1)
 		self.db_set({"durum": cs.IPTAL, "hesap": None})
 
-
-@frappe.whitelist()
-def get_party_details(cari_tipi, cari):
-	field = "customer_name" if cari_tipi == "Customer" else "supplier_name"
-	return {"cari_adi": frappe.db.get_value(cari_tipi, cari, field), "vkn": frappe.db.get_value(cari_tipi, cari, "tax_id")}
