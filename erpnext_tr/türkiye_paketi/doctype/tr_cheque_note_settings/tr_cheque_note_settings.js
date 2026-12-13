@@ -13,5 +13,7 @@ frappe.ui.form.on("TR Cheque Note Settings", {
 		].forEach((f) => frm.set_query(f, leaf({ account_type: ["in", ["", null]] })));
 		["karsiliksiz_cek_hesabi", "protestolu_senet_hesabi"].forEach((f) => frm.set_query(f, leaf()));
 		["banka_masraf_hesabi", "iskonto_faiz_hesabi"].forEach((f) => frm.set_query(f, leaf({ root_type: "Expense" })));
+		["dv_gider_hesabi", "dv_borc_hesabi", "alacak_reeskont_hesabi", "borc_reeskont_hesabi",
+		 "reeskont_gider_hesabi", "reeskont_gelir_hesabi"].forEach((f) => frm.set_query(f, leaf()));
 	},
 });

@@ -53,7 +53,8 @@ def execute(filters=None):
 		return get_detailed_columns(filters), get_detailed_data(rows, filters)
 
 	cheques = get_cheque_balances(filters, link_map)
-	return get_summary_columns(filters), get_summary_data(rows, cheques, filters, link_map)
+	gl = get_gl_party_balances(filters, link_map)
+	return get_summary_columns(filters), get_summary_data(rows, cheques, filters, link_map, gl)
 
 
 def prepare_filters(filters):
@@ -296,6 +297,47 @@ def get_cheque_balances(filters, link_map):
 
 
 # --------------------------------------------------------------------------- #
+# GL balance of the party accounts (the official balance of a reconciliation letter)
+# --------------------------------------------------------------------------- #
+def get_gl_party_balances(filters, link_map):
+	"""{(primary_role, primary_party): {"gl_rec": x, "gl_pay": y}} from Receivable / Payable accounts.
+	gl_rec = debit - credit on receivable accounts, gl_pay = credit - debit on payable accounts."""
+	out = defaultdict(lambda: {"gl_rec": 0.0, "gl_pay": 0.0})
+	accounts = frappe.get_all(
+		"Account",
+		filters={"company": filters.company, "account_type": ["in", ["Receivable", "Payable"]], "is_group": 0},
+		fields=["name", "account_type"],
+	)
+	if not accounts:
+		return out
+	kind = {a.name: a.account_type for a in accounts}
+	conditions, values = "", [filters.company, getdate(filters.report_date), tuple(kind)]
+	if filters.get("cost_center"):
+		conditions += " and cost_center = %s"
+		values.append(filters.cost_center)
+	if filters.get("finance_book"):
+		conditions += " and ifnull(finance_book, '') in ('', %s)"
+		values.append(filters.finance_book)
+	for d in frappe.db.sql(
+		f"""
+		select account, party_type, party, sum(debit - credit) as bal
+		from `tabGL Entry`
+		where company = %s and is_cancelled = 0 and posting_date <= %s and account in %s
+			and party_type in ('Customer', 'Supplier') and ifnull(party, '') != '' {conditions}
+		group by account, party_type, party
+		""",
+		tuple(values),
+		as_dict=True,
+	):
+		key = resolve(d.party_type, d.party, link_map)
+		if kind[d.account] == "Receivable":
+			out[key]["gl_rec"] += flt(d.bal)
+		else:
+			out[key]["gl_pay"] -= flt(d.bal)
+	return out
+
+
+# --------------------------------------------------------------------------- #
 # Summary
 # --------------------------------------------------------------------------- #
 def new_bucket(key, primaries):
@@ -311,6 +353,10 @@ def new_bucket(key, primaries):
 		fx={},
 		alacak_riski=0.0,
 		borc_taahhudu=0.0,
+		gl_rec=0.0,
+		gl_pay=0.0,
+		gl_net=0.0,
+		gl_fark=0.0,
 		kdv_total=0.0,
 	)
 	for a in AGE:
@@ -320,7 +366,7 @@ def new_bucket(key, primaries):
 	return b
 
 
-def get_summary_data(rows, cheques, filters, link_map):
+def get_summary_data(rows, cheques, filters, link_map, gl=None):
 	primaries = set(link_map.values())
 	buckets = {}
 
@@ -353,8 +399,19 @@ def get_summary_data(rows, cheques, filters, link_map):
 		for k, v in vals.items():
 			b[k] += v
 
+	for key, vals in (gl or {}).items():
+		if filters.get("party") and key[1] != filters.party:
+			continue
+		if key not in buckets and not (abs(vals["gl_rec"]) > 0.005 or abs(vals["gl_pay"]) > 0.005):
+			continue
+		b = get(key)
+		b.gl_rec += vals["gl_rec"]
+		b.gl_pay += vals["gl_pay"]
+
 	data = []
 	for b in buckets.values():
+		b.gl_net = b.gl_rec - b.gl_pay
+		b.gl_fark = flt(b.gl_net - b.net_outstanding, 2)
 		if filters.get("party") and b.primary_party != filters.party:
 			continue
 		if filters.get("only_linked") and not b.linked:
@@ -388,6 +445,7 @@ def get_summary_data(rows, cheques, filters, link_map):
 		sum_keys = (
 			["rec_outstanding", "pay_outstanding", "net_outstanding", "try_native", "fx_try"]
 			+ ["net_excl_kdv", "kdv_total", "kdv_other", "alacak_riski", "borc_taahhudu", "mahsup_amount"]
+			+ ["gl_rec", "gl_pay", "gl_net", "gl_fark"]
 			+ [f"kdv_{x}" for x in KDV_RATES]
 			+ list(CHEQUE_GROUPS)
 			+ list(REGISTER_COLS)
@@ -427,6 +485,8 @@ def get_summary_columns(filters):
 		cur(_("120 Alıcılar"), "rec_outstanding", 130),
 		cur(_("320 Satıcılar"), "pay_outstanding", 130),
 		cur(_("Net Bakiye"), "net_outstanding", 130),
+		cur(_("GL Net Bakiye"), "gl_net", 130),
+		cur(_("GL - Açık Belge Farkı"), "gl_fark", 130),
 		{"label": _("Durum"), "fieldname": "net_position", "fieldtype": "Data", "width": 105},
 		cur(_("TL Belgeler"), "try_native", 125),
 		cur(_("Döviz Belgeler (TL karşılığı)"), "fx_try", 140),
@@ -639,37 +699,3 @@ def get_mutabakat_data(company, party_type, party, report_date=None):
 		],
 	)
 	return bucket
-
-
-# --------------------------------------------------------------------------- #
-# Yazdırma biçimi kurulumu (after_migrate, idempotent)
-# --------------------------------------------------------------------------- #
-PRINT_FORMAT_NAME = "Cari Hesap Mutabakat"
-
-
-def setup_print_formats() -> None:
-	import os
-
-	path = os.path.join(os.path.dirname(__file__), "templates", "print_formats", "cari_hesap_mutabakat.html")
-	with open(path, encoding="utf-8") as f:
-		html = f.read().replace("__API__", __name__)
-
-	for doctype in ("Customer", "Supplier"):
-		name = PRINT_FORMAT_NAME if doctype == "Customer" else f"{PRINT_FORMAT_NAME} (Supplier)"
-		values = {
-			"doc_type": doctype,
-			"print_format_type": "Jinja",
-			"custom_format": 1,
-			"standard": "No",
-			"disabled": 0,
-			"html": html,
-			"default_print_language": "tr",
-		}
-		if frappe.db.exists("Print Format", name):
-			doc = frappe.get_doc("Print Format", name)
-			doc.update(values)
-			doc.save(ignore_permissions=True)
-		else:
-			frappe.get_doc({"doctype": "Print Format", "name": name, **values}).insert(
-				ignore_permissions=True
-			)
