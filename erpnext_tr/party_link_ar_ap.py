@@ -26,13 +26,15 @@ AGE = ["range1", "range2", "range3", "range4", "range5"]
 KDV_RATES = (1, 10, 20)
 DEFAULT_KDV_PREFIXES = "391,191"  # Hesaplanan KDV, Indirilecek KDV
 
-# Çek / Senet account groups (matched on Account.account_number prefix)
+# Çek / Senet account groups (matched on Account.account_number prefix; uzun vadeli 221/421 dahil)
 CHEQUE_GROUPS = {
-	"bal_101": "101",  # Alinan Cekler
-	"bal_103": "103",  # Verilen Cekler ve Odeme Emirleri (-)
-	"bal_121": "121",  # Alacak Senetleri
-	"bal_321": "321",  # Borc Senetleri
+	"bal_101": ("101",),  # Alinan Cekler
+	"bal_103": ("103",),  # Verilen Cekler ve Odeme Emirleri (-)
+	"bal_121": ("121", "221"),  # Alacak Senetleri
+	"bal_321": ("321", "421"),  # Borc Senetleri
 }
+# Register (TR Cheque Note) based columns
+REGISTER_COLS = ("bal_karsiliksiz", "ciro_iskonto_riski")
 
 CUSTOM_FILTER_KEYS = ("view", "only_linked", "kdv_prefixes", "party")
 
@@ -99,7 +101,16 @@ def resolve(role, party, link_map):
 
 
 def party_label(role, party):
-	field = "customer_name" if role == "Customer" else "supplier_name"
+	"""Cari adı; Customer/Supplier dışındaki taraf tiplerinde (Employee vb.) doctype başlık alanı."""
+	if role == "Customer":
+		field = "customer_name"
+	elif role == "Supplier":
+		field = "supplier_name"
+	else:
+		try:
+			field = frappe.get_meta(role).get_title_field()
+		except frappe.DoesNotExistError:
+			return party
 	return frappe.db.get_value(role, party, field) or party
 
 
@@ -237,10 +248,28 @@ def add_kdv(rows, filters):
 # --------------------------------------------------------------------------- #
 def get_cheque_balances(filters, link_map):
 	"""{(primary_role, primary_party): {bal_101: x, ...}}  Debit - Credit, company currency.
-	Only GL entries that carry a Party are attributable to a party."""
-	out = defaultdict(lambda: {k: 0.0 for k in CHEQUE_GROUPS})
-	for field, prefix in CHEQUE_GROUPS.items():
-		accounts = accounts_by_prefix(filters.company, prefix, leaf_only=True)
+	Only GL entries that carry a Party are attributable to a party (TR Cheque Note always posts one).
+	Also: bounced instruments kept in a separate account (Çek/Senet Ayarları) and the contingent
+	recourse risk of endorsed / discounted instruments from the TR Cheque Note register."""
+	out = defaultdict(lambda: {k: 0.0 for k in list(CHEQUE_GROUPS) + list(REGISTER_COLS)})
+	groups = {field: [] for field in CHEQUE_GROUPS}
+	for field, prefixes in CHEQUE_GROUPS.items():
+		for prefix in prefixes:
+			groups[field] += accounts_by_prefix(filters.company, prefix, leaf_only=True)
+
+	from erpnext_tr import cek_senet as cs
+
+	settings = cs.get_settings(filters.company, throw=False) if frappe.db.table_exists(cs.SETTINGS) else None
+	if settings:
+		bounce = {
+			settings.get(f)
+			for f in ("karsiliksiz_cek_hesabi", "protestolu_senet_hesabi")
+			if settings.get(f) and frappe.get_cached_value("Account", settings.get(f), "account_type") != "Receivable"
+		}
+		in_groups = {a for accs in groups.values() for a in accs}
+		groups["bal_karsiliksiz"] = [a for a in bounce if a not in in_groups]
+
+	for field, accounts in groups.items():
 		if not accounts:
 			continue
 		res = frappe.db.sql(
@@ -257,6 +286,12 @@ def get_cheque_balances(filters, link_map):
 		for d in res:
 			key = resolve(d.party_type, d.party, link_map)
 			out[key][field] += flt(d.bal)
+
+	if frappe.db.table_exists(cs.INSTRUMENT):
+		for s in cs.state_as_of(filters.company, filters.report_date).values():
+			if s.yon == cs.ALINAN and s.durum in cs.SARTA_BAGLI_RISK:
+				key = resolve(s.cari_tipi, s.cari, link_map)
+				out[key]["ciro_iskonto_riski"] += flt(s.tutar) * (flt(s.kur) or 1)
 	return out
 
 
@@ -274,12 +309,13 @@ def new_bucket(key, primaries):
 		net_outstanding=0.0,
 		fx_try=0.0,
 		fx={},
-		cheque_total=0.0,
+		alacak_riski=0.0,
+		borc_taahhudu=0.0,
 		kdv_total=0.0,
 	)
 	for a in AGE:
 		b[f"net_{a}"] = 0.0
-	for k in [f"kdv_{r}" for r in KDV_RATES] + ["kdv_other"] + list(CHEQUE_GROUPS):
+	for k in [f"kdv_{r}" for r in KDV_RATES] + ["kdv_other"] + list(CHEQUE_GROUPS) + list(REGISTER_COLS):
 		b[k] = 0.0
 	return b
 
@@ -326,8 +362,11 @@ def get_summary_data(rows, cheques, filters, link_map):
 		b.try_native = b.net_outstanding - b.fx_try
 		b.fx_detail = "; ".join(f"{c} {v:,.2f}" for c, v in sorted(b.fx.items()))
 		b.net_excl_kdv = b.net_outstanding - b.kdv_total
-		b.cheque_total = sum(b[k] for k in CHEQUE_GROUPS)
-		b.exposure = b.net_outstanding + b.cheque_total
+		# Alacak riski: açık alacak + portföy/tahsil/teminattaki alınan çek-senet + ayrı hesaptaki
+		# karşılıksızlar + ciro/iskonto edilmiş belgelerin rücu riski. Borç taahhüdü: açık borç +
+		# ödenmemiş verilen çek ve borç senetleri. İki taraf birbirine netleştirilmez.
+		b.alacak_riski = b.rec_outstanding + b.bal_101 + b.bal_121 + b.bal_karsiliksiz + b.ciro_iskonto_riski
+		b.borc_taahhudu = b.pay_outstanding - b.bal_103 - b.bal_321
 		b.net_position = (
 			_("Net Alacak")
 			if b.net_outstanding > 0
@@ -348,9 +387,10 @@ def get_summary_data(rows, cheques, filters, link_map):
 		total = frappe._dict(primary_party=_("Total"), bold=1)
 		sum_keys = (
 			["rec_outstanding", "pay_outstanding", "net_outstanding", "try_native", "fx_try"]
-			+ ["net_excl_kdv", "kdv_total", "kdv_other", "cheque_total", "exposure", "mahsup_amount"]
+			+ ["net_excl_kdv", "kdv_total", "kdv_other", "alacak_riski", "borc_taahhudu", "mahsup_amount"]
 			+ [f"kdv_{x}" for x in KDV_RATES]
 			+ list(CHEQUE_GROUPS)
+			+ list(REGISTER_COLS)
 			+ [f"net_{a}" for a in AGE]
 		)
 		for k in sum_keys:
@@ -399,11 +439,13 @@ def get_summary_columns(filters):
 		cur(_("KDV Toplam"), "kdv_total", 110),
 		cur(_("KDV Hariç Net"), "net_excl_kdv", 125),
 		cur(_("101 Alınan Çekler"), "bal_101", 125),
+		cur(_("121/221 Alacak Senetleri"), "bal_121", 135),
+		cur(_("Karşılıksız / Protestolu"), "bal_karsiliksiz", 130),
+		cur(_("Ciro / İskonto Riski"), "ciro_iskonto_riski", 130),
+		cur(_("Alacak Riski"), "alacak_riski", 135),
 		cur(_("103 Verilen Çekler"), "bal_103", 125),
-		cur(_("121 Alacak Senetleri"), "bal_121", 125),
-		cur(_("321 Borç Senetleri"), "bal_321", 125),
-		cur(_("Çek/Senet Toplam"), "cheque_total", 125),
-		cur(_("Çek/Senet Dahil Risk"), "exposure", 140),
+		cur(_("321/421 Borç Senetleri"), "bal_321", 135),
+		cur(_("Borç Taahhüdü"), "borc_taahhudu", 135),
 		cur(_("Mahsup Tutarı"), "mahsup_amount", 115),
 	]
 	for a, lb in zip(AGE, age_labels(filters), strict=True):

@@ -88,7 +88,7 @@ frappe.query_reports["Party Link AR AP"] = {
 			return html;
 		}
 		value = default_formatter(value, row, column, data);
-		if (["net_outstanding", "exposure"].includes(column.fieldname) && data && data[column.fieldname] !== undefined) {
+		if (["net_outstanding", "alacak_riski"].includes(column.fieldname) && data && data[column.fieldname] !== undefined) {
 			const v = data[column.fieldname];
 			const c = v > 0 ? "green" : v < 0 ? "red" : "gray";
 			value = `<span style="color:var(--${c}-600)">${value}</span>`;

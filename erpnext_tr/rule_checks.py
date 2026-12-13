@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Framras and contributors
 # License: MIT
-"""Kural denetimi motoru D1–D22."""
+"""Kural denetimi motoru D1–D24."""
 
 from __future__ import annotations
 
@@ -37,6 +37,8 @@ RULE_SEVERITY: dict[str, str] = {
 	"D20": "Uyarı",
 	"D21": "Uyarı",
 	"D22": "Uyarı",
+	"D23": "Hata",
+	"D24": "Uyarı",
 }
 
 
@@ -579,6 +581,83 @@ def check_d22(company: str, from_date: str, to_date: str) -> list[Violation]:
 	return out
 
 
+def check_d23(company: str, from_date: str, to_date: str) -> list[Violation]:
+	"""Çek/senet hesaplarında (101/103/121/221/321/421 ve ayarlardaki hesaplar) carisiz GL kaydı."""
+	from erpnext_tr.cek_senet import instrument_accounts
+
+	accounts = instrument_accounts(company)
+	if not accounts:
+		return []
+	rows = frappe.db.sql(
+		"""
+		select voucher_type, voucher_no, posting_date, account, sum(debit - credit) as amount
+		from `tabGL Entry`
+		where company = %s and is_cancelled = 0 and posting_date between %s and %s
+			and account in %s and ifnull(party, '') = ''
+		group by voucher_type, voucher_no, posting_date, account
+		""",
+		(company, from_date, to_date, tuple(accounts)),
+		as_dict=True,
+	)
+	return [
+		_v(
+			r.voucher_type, r.voucher_no, r.posting_date, r.account, flt(r.amount),
+			_("Çek/senet hesabına carisiz kayıt: {0}. Cari bazında risk ve mutabakat izlenemez.").format(r.account),
+			"D23",
+		)
+		for r in rows
+	]
+
+
+def check_d24(company: str, from_date: str, to_date: str) -> list[Violation]:
+	"""Çek/senet portföyü (TR Cheque Note) ile GL bakiyesi, hesap + cari bazında uyuşmazlık."""
+	from erpnext_tr.cek_senet import ACCOUNT_FIELDS, get_settings, grouped_open_balances
+
+	settings = get_settings(company, throw=False)
+	if not settings:
+		if frappe.db.count("TR Cheque Note", {"sirket": company}):
+			return [_v(message=_("Çek/Senet Ayarları tanımlı değil: {0}").format(company), rule="D24")]
+		return []
+	accounts = {
+		settings.get(f)
+		for f in ACCOUNT_FIELDS
+		if settings.get(f) and frappe.get_cached_value("Account", settings.get(f), "account_type") not in ("Receivable", "Payable")
+	}
+	if not accounts:
+		return []
+	register = {k: v for k, v in grouped_open_balances(company, to_date).items() if k[0] in accounts}
+	gl = {
+		(r.account, r.party_type or None, r.party or None): flt(r.bal)
+		for r in frappe.db.sql(
+			"""
+			select account, party_type, party, sum(debit - credit) as bal
+			from `tabGL Entry`
+			where company = %s and is_cancelled = 0 and posting_date <= %s and account in %s
+			group by account, party_type, party
+			""",
+			(company, to_date, tuple(accounts)),
+			as_dict=True,
+		)
+	}
+	out: list[Violation] = []
+	for key in set(register) | set(gl):
+		diff = flt(gl.get(key, 0) - register.get(key, 0), 2)
+		if abs(diff) < 0.01:
+			continue
+		account, party_type, party = key
+		out.append(
+			_v(
+				account=account,
+				amount=diff,
+				message=_("Portföy-GL farkı: {0} / {1}: GL {2}, portföy {3}").format(
+					account, party or _("(carisiz)"), flt(gl.get(key, 0), 2), flt(register.get(key, 0), 2)
+				),
+				rule="D24",
+			)
+		)
+	return out
+
+
 RULE_REGISTRY: dict[str, RuleFn] = {
 	"D1": check_d1,
 	"D2": check_d2,
@@ -602,6 +681,8 @@ RULE_REGISTRY: dict[str, RuleFn] = {
 	"D20": check_d20,
 	"D21": check_d21,
 	"D22": check_d22,
+	"D23": check_d23,
+	"D24": check_d24,
 }
 
 

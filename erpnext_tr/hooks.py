@@ -43,15 +43,35 @@ doc_events = {
 		"validate": "erpnext_tr.kdv.apply_tevkifat_template_selection",
 	},
 	"Payment Entry": {
-		"validate": "erpnext_tr.kmh.validate_kmh_on_payment",
+		"validate": [
+			"erpnext_tr.kmh.validate_kmh_on_payment",
+			"erpnext_tr.cek_senet.validate_instrument_account_party",
+		],
 	},
 	"Journal Entry": {
-		"validate": "erpnext_tr.kmh.validate_kmh_on_payment",
+		"validate": [
+			"erpnext_tr.kmh.validate_kmh_on_payment",
+			"erpnext_tr.cek_senet.validate_instrument_account_party",
+		],
 	},
 	"Bank": {
 		"validate": "erpnext_tr.banks.validate_bank",
 	},
 }
+
+scheduler_events = {
+	"daily": [
+		"erpnext_tr.cek_senet.auto_close_risk",
+	],
+}
+
+jinja = {
+	"methods": [
+		"erpnext_tr.party_link_ar_ap.get_mutabakat_data",
+	],
+}
+
+calendars = ["TR Cheque Note"]
 
 fixtures = [
 	{
