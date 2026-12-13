@@ -1,0 +1,112 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "cek_senet",
+  "belge_turu",
+  "seri_no",
+  "cari_adi",
+  "vade_tarihi",
+  "para_birimi",
+  "tutar",
+  "mevcut_durum",
+  "banka_odemesi"
+ ],
+ "fields": [
+  {
+   "fieldname": "cek_senet",
+   "fieldtype": "Link",
+   "label": "Çek / Senet",
+   "options": "TR Cheque Note",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "belge_turu",
+   "fieldtype": "Data",
+   "label": "Tür",
+   "read_only": 1,
+   "fetch_from": "cek_senet.belge_turu",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "seri_no",
+   "fieldtype": "Data",
+   "label": "Seri No",
+   "read_only": 1,
+   "fetch_from": "cek_senet.seri_no",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "cari_adi",
+   "fieldtype": "Data",
+   "label": "Cari",
+   "read_only": 1,
+   "fetch_from": "cek_senet.cari_adi",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "vade_tarihi",
+   "fieldtype": "Date",
+   "label": "Vade",
+   "read_only": 1,
+   "fetch_from": "cek_senet.vade_tarihi",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "para_birimi",
+   "fieldtype": "Link",
+   "label": "Para Birimi",
+   "options": "Currency",
+   "read_only": 1,
+   "fetch_from": "cek_senet.para_birimi"
+  },
+  {
+   "fieldname": "tutar",
+   "fieldtype": "Currency",
+   "label": "Açık Tutar",
+   "options": "para_birimi",
+   "read_only": 1,
+   "fetch_from": "cek_senet.acik_tutar",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "mevcut_durum",
+   "fieldtype": "Data",
+   "label": "Durum",
+   "read_only": 1,
+   "fetch_from": "cek_senet.durum",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "banka_odemesi",
+   "fieldtype": "Currency",
+   "label": "Bankanın Ödediği",
+   "options": "para_birimi",
+   "description": "Karşılıksız çekte bankanın yasal sorumluluk kapsamında ödediği tutar (5941 s.K. m.3)."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Türkiye Paketi",
+ "name": "TR Cheque Note Transaction Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "istable": 1,
+ "editable_grid": 1
+}

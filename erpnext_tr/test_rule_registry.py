@@ -10,6 +10,6 @@ from erpnext_tr.rule_checks import RULE_REGISTRY, RULE_SEVERITY
 
 class TestRuleRegistry(FrappeTestCase):
 	def test_all_rules_defined(self) -> None:
-		expected = {f"D{i}" for i in range(1, 23)}
+		expected = {f"D{i}" for i in range(1, 25)}
 		self.assertEqual(set(RULE_REGISTRY.keys()), expected)
 		self.assertEqual(set(RULE_SEVERITY.keys()), expected)

@@ -1,7 +1,8 @@
 {#- Print Format: Cari Hesap Mutabakat Mektubu (Customer / Supplier)
-    Optional URL params: company, report_date.  __API__ is replaced by install_print_formats.py -#}
+    Optional URL params: company, report_date. get_mutabakat_data is a jinja method (hooks.py),
+    so the letter also renders without a web request (queued e-mail attachments, background PDF). -#}
 {%- set company = frappe.form_dict.get("company") or frappe.defaults.get_user_default("Company") -%}
-{%- set d = frappe.call("__API__.get_mutabakat_data", company=company, party_type=doc.doctype, party=doc.name, report_date=frappe.form_dict.get("report_date")) -%}
+{%- set d = get_mutabakat_data(company=company, party_type=doc.doctype, party=doc.name, report_date=frappe.form_dict.get("report_date")) -%}
 {%- set ccy = d.company_currency -%}
 {%- macro money(v) -%}{{ frappe.utils.fmt_money(v | abs, currency=ccy) }}{%- endmacro -%}
 {%- set net = d.net_outstanding or 0 -%}
@@ -66,14 +67,14 @@
 	</table>
 	{% endif %}
 
-	{% if d.cheque_total %}
+	{% if d.bal_101 or d.bal_121 or d.bal_103 or d.bal_321 or d.bal_karsiliksiz %}
 	<table>
-		<tr><th colspan="2">Çek / Senet Bakiyeleri (portföy ve verilen)</th></tr>
-		<tr><td>101 Alınan Çekler</td><td class="n">{{ frappe.utils.fmt_money(d.bal_101 or 0, currency=ccy) }}</td></tr>
-		<tr><td>103 Verilen Çekler ve Ödeme Emirleri (-)</td><td class="n">{{ frappe.utils.fmt_money(d.bal_103 or 0, currency=ccy) }}</td></tr>
-		<tr><td>121 Alacak Senetleri</td><td class="n">{{ frappe.utils.fmt_money(d.bal_121 or 0, currency=ccy) }}</td></tr>
-		<tr><td>321 Borç Senetleri</td><td class="n">{{ frappe.utils.fmt_money(d.bal_321 or 0, currency=ccy) }}</td></tr>
-		<tr><th>Çek/Senet dahil toplam risk</th><th class="n">{{ frappe.utils.fmt_money(d.exposure or 0, currency=ccy) }}</th></tr>
+		<tr><th colspan="2">Bilgi: Henüz vadesi gelmemiş / tahsil edilmemiş çek ve senetler (cari bakiyeye dahil değildir)</th></tr>
+		{% if d.bal_101 %}<tr><td>Firmanızdan alınan çekler</td><td class="n">{{ money(d.bal_101) }}</td></tr>{% endif %}
+		{% if d.bal_121 %}<tr><td>Firmanızdan alınan senetler</td><td class="n">{{ money(d.bal_121) }}</td></tr>{% endif %}
+		{% if d.bal_karsiliksiz %}<tr><td>Karşılıksız / protestolu çek ve senetler</td><td class="n">{{ money(d.bal_karsiliksiz) }}</td></tr>{% endif %}
+		{% if d.bal_103 %}<tr><td>Firmanıza verilen çekler</td><td class="n">{{ money(d.bal_103) }}</td></tr>{% endif %}
+		{% if d.bal_321 %}<tr><td>Firmanıza verilen senetler</td><td class="n">{{ money(d.bal_321) }}</td></tr>{% endif %}
 	</table>
 	{% endif %}
 

@@ -1,0 +1,205 @@
+{
+ "app": "erpnext_tr",
+ "charts": [],
+ "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Çek ve Senet</b></span>\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Alınan Çekler\", \"col\": 3}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Alınan Senetler\", \"col\": 3}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Verilen Çek / Senet\", \"col\": 3}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bordrolar\", \"col\": 3}}, {\"id\": \"s4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Portföy\", \"col\": 3}}, {\"id\": \"s5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Risk\", \"col\": 3}}, {\"id\": \"sp\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"c0\", \"type\": \"card\", \"data\": {\"card_name\": \"Belgeler\", \"col\": 4}}, {\"id\": \"c1\", \"type\": \"card\", \"data\": {\"card_name\": \"Raporlar\", \"col\": 4}}, {\"id\": \"c2\", \"type\": \"card\", \"data\": {\"card_name\": \"Ayarlar\", \"col\": 4}}]",
+ "creation": "2026-12-13 00:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "receipt",
+ "idx": 0,
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "Çek ve Senet",
+ "link_type": "DocType",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Belgeler",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Çek / Senet",
+   "link_count": 0,
+   "link_to": "TR Cheque Note",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Çek / Senet Bordrosu",
+   "link_count": 0,
+   "link_to": "TR Cheque Note Transaction",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Raporlar",
+   "link_count": 4,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Çek / Senet Portföyü",
+   "link_count": 0,
+   "link_to": "TR Cheque Note Portfolio",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Çek / Senet Risk",
+   "link_count": 0,
+   "link_to": "TR Cheque Note Risk",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Cari Eşleştirme Alacak/Borç",
+   "link_count": 0,
+   "link_to": "Party Link AR AP",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Kural Denetimi",
+   "link_count": 0,
+   "link_to": "TR Kural Denetimi",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Ayarlar",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Çek / Senet Ayarları",
+   "link_count": 0,
+   "link_to": "TR Cheque Note Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Banka",
+   "link_count": 0,
+   "link_to": "Bank",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Kural Ayarı",
+   "link_count": 0,
+   "link_to": "TR Rule Setting",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  }
+ ],
+ "modified": "2026-12-13 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Türkiye Paketi",
+ "name": "Çek ve Senet",
+ "number_cards": [],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 50.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "label": "Alınan Çekler",
+   "link_to": "TR Cheque Note",
+   "type": "DocType",
+   "stats_filter": "{\"yon\":\"Alınan\",\"belge_turu\":\"Çek\"}",
+   "doc_view": "List"
+  },
+  {
+   "color": "Cyan",
+   "label": "Alınan Senetler",
+   "link_to": "TR Cheque Note",
+   "type": "DocType",
+   "stats_filter": "{\"yon\":\"Alınan\",\"belge_turu\":\"Senet\"}",
+   "doc_view": "List"
+  },
+  {
+   "color": "Orange",
+   "label": "Verilen Çek / Senet",
+   "link_to": "TR Cheque Note",
+   "type": "DocType",
+   "stats_filter": "{\"yon\":\"Verilen\"}",
+   "doc_view": "List"
+  },
+  {
+   "color": "Grey",
+   "label": "Bordrolar",
+   "link_to": "TR Cheque Note Transaction",
+   "type": "DocType",
+   "stats_filter": "{}",
+   "doc_view": "List"
+  },
+  {
+   "color": "Green",
+   "label": "Portföy",
+   "link_to": "TR Cheque Note Portfolio",
+   "type": "Report",
+   "stats_filter": null,
+   "doc_view": ""
+  },
+  {
+   "color": "Red",
+   "label": "Risk",
+   "link_to": "TR Cheque Note Risk",
+   "type": "Report",
+   "stats_filter": null,
+   "doc_view": ""
+  }
+ ],
+ "standard": 1,
+ "title": "Çek ve Senet",
+ "type": "Workspace"
+}

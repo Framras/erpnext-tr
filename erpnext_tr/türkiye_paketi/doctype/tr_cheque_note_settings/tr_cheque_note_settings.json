@@ -1,0 +1,235 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sirket",
+  "sb_cek",
+  "cek_portfoy_hesabi",
+  "cek_tahsil_hesabi",
+  "cek_teminat_hesabi",
+  "cb_cek",
+  "karsiliksiz_cek_hesabi",
+  "sb_senet",
+  "senet_portfoy_hesabi",
+  "senet_tahsil_hesabi",
+  "senet_teminat_hesabi",
+  "cb_senet",
+  "protestolu_senet_hesabi",
+  "sb_verilen",
+  "verilen_cek_hesabi",
+  "cb_verilen",
+  "borc_senedi_hesabi",
+  "sb_gider",
+  "banka_masraf_hesabi",
+  "cb_gider",
+  "iskonto_faiz_hesabi",
+  "sb_kural",
+  "risk_kapanis_gun",
+  "cb_kural",
+  "karsiliksiz_banka_sorumluluk"
+ ],
+ "fields": [
+  {
+   "fieldname": "sirket",
+   "fieldtype": "Link",
+   "label": "Şirket",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb_cek",
+   "fieldtype": "Section Break",
+   "label": "Alınan Çekler (101)"
+  },
+  {
+   "fieldname": "cek_portfoy_hesabi",
+   "fieldtype": "Link",
+   "label": "Portföydeki Çekler",
+   "options": "Account",
+   "description": "Örn. 101.01. Hesap türü boş olmalı (cari taşıyabilmesi için)."
+  },
+  {
+   "fieldname": "cek_tahsil_hesabi",
+   "fieldtype": "Link",
+   "label": "Tahsile Verilen Çekler",
+   "options": "Account",
+   "description": "Boşsa çek portföy hesabında kalır, yalnızca durum izlenir."
+  },
+  {
+   "fieldname": "cek_teminat_hesabi",
+   "fieldtype": "Link",
+   "label": "Teminata Verilen Çekler",
+   "options": "Account",
+   "description": "Boşsa çek portföy hesabında kalır."
+  },
+  {
+   "fieldname": "cb_cek",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "karsiliksiz_cek_hesabi",
+   "fieldtype": "Link",
+   "label": "Karşılıksız Çekler",
+   "options": "Account",
+   "description": "Örn. 128 veya 101.xx. Boşsa tutar carinin 120 hesabına geri yazılır."
+  },
+  {
+   "fieldname": "sb_senet",
+   "fieldtype": "Section Break",
+   "label": "Alacak Senetleri (121)"
+  },
+  {
+   "fieldname": "senet_portfoy_hesabi",
+   "fieldtype": "Link",
+   "label": "Portföydeki Senetler",
+   "options": "Account",
+   "description": "Örn. 121.01"
+  },
+  {
+   "fieldname": "senet_tahsil_hesabi",
+   "fieldtype": "Link",
+   "label": "Tahsile Verilen Senetler",
+   "options": "Account",
+   "description": null
+  },
+  {
+   "fieldname": "senet_teminat_hesabi",
+   "fieldtype": "Link",
+   "label": "Teminata Verilen Senetler",
+   "options": "Account",
+   "description": null
+  },
+  {
+   "fieldname": "cb_senet",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "protestolu_senet_hesabi",
+   "fieldtype": "Link",
+   "label": "Protestolu Senetler",
+   "options": "Account",
+   "description": "Örn. 128. Boşsa tutar carinin 120 hesabına geri yazılır."
+  },
+  {
+   "fieldname": "sb_verilen",
+   "fieldtype": "Section Break",
+   "label": "Verilen Çek ve Borç Senetleri"
+  },
+  {
+   "fieldname": "verilen_cek_hesabi",
+   "fieldtype": "Link",
+   "label": "Verilen Çekler (103)",
+   "options": "Account",
+   "description": null
+  },
+  {
+   "fieldname": "cb_verilen",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "borc_senedi_hesabi",
+   "fieldtype": "Link",
+   "label": "Borç Senetleri (321)",
+   "options": "Account",
+   "description": null
+  },
+  {
+   "fieldname": "sb_gider",
+   "fieldtype": "Section Break",
+   "label": "Masraf ve Faiz"
+  },
+  {
+   "fieldname": "banka_masraf_hesabi",
+   "fieldtype": "Link",
+   "label": "Banka / Protesto Masraf Hesabı",
+   "options": "Account",
+   "description": "Örn. 653 veya 780. Bordrodaki masraf tutarı için varsayılan."
+  },
+  {
+   "fieldname": "cb_gider",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "iskonto_faiz_hesabi",
+   "fieldtype": "Link",
+   "label": "İskonto Faiz Gider Hesabı",
+   "options": "Account",
+   "description": "Örn. 780 Finansman Giderleri."
+  },
+  {
+   "fieldname": "sb_kural",
+   "fieldtype": "Section Break",
+   "label": "Kurallar"
+  },
+  {
+   "fieldname": "risk_kapanis_gun",
+   "fieldtype": "Int",
+   "label": "Ciro / İskonto Riskini Otomatik Kapat (vadeden sonra gün)",
+   "default": "15",
+   "description": "Ciro edilen veya iskontoya verilen belgenin rücu riski, vadeden bu kadar gün sonra geri gelmemişse otomatik kapanır. 0 = elle kapatılır."
+  },
+  {
+   "fieldname": "cb_kural",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "karsiliksiz_banka_sorumluluk",
+   "fieldtype": "Currency",
+   "label": "Karşılıksız Çekte Bankanın Sorumlu Olduğu Tutar",
+   "description": "5941 sayılı Çek Kanunu m.3: bankanın her çek yaprağı için ödemekle yükümlü olduğu tutar. Her yıl güncellenir; bordroda hatırlatma olarak gösterilir."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Türkiye Paketi",
+ "name": "TR Cheque Note Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:sirket",
+ "naming_rule": "By fieldname",
+ "title_field": "sirket"
+}
