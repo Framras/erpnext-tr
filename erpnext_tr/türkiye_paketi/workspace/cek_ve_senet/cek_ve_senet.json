@@ -1,7 +1,7 @@
 {
  "app": "erpnext_tr",
  "charts": [],
- "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Çek ve Senet</b></span>\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Alınan Çekler\", \"col\": 3}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Alınan Senetler\", \"col\": 3}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Verilen Çek / Senet\", \"col\": 3}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bordrolar\", \"col\": 3}}, {\"id\": \"s4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Portföy\", \"col\": 3}}, {\"id\": \"s5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Risk\", \"col\": 3}}, {\"id\": \"sp\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"c0\", \"type\": \"card\", \"data\": {\"card_name\": \"Belgeler\", \"col\": 4}}, {\"id\": \"c1\", \"type\": \"card\", \"data\": {\"card_name\": \"Raporlar\", \"col\": 4}}, {\"id\": \"c2\", \"type\": \"card\", \"data\": {\"card_name\": \"Ayarlar\", \"col\": 4}}]",
+ "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Çek ve Senet</b></span>\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Alınan Çekler\", \"col\": 3}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Alınan Senetler\", \"col\": 3}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Verilen Çek / Senet\", \"col\": 3}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bordrolar\", \"col\": 3}}, {\"id\": \"s4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Portföy\", \"col\": 3}}, {\"id\": \"s5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Risk\", \"col\": 3}}, {\"id\": \"s6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Çek Karneleri\", \"col\": 3}}, {\"id\": \"sp\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"c0\", \"type\": \"card\", \"data\": {\"card_name\": \"Belgeler\", \"col\": 4}}, {\"id\": \"c1\", \"type\": \"card\", \"data\": {\"card_name\": \"Raporlar\", \"col\": 4}}, {\"id\": \"c2\", \"type\": \"card\", \"data\": {\"card_name\": \"Ayarlar\", \"col\": 4}}]",
  "creation": "2026-12-13 00:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
@@ -19,7 +19,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Belgeler",
-   "link_count": 2,
+   "link_count": 5,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -40,6 +40,39 @@
    "label": "Çek / Senet Bordrosu",
    "link_count": 0,
    "link_to": "TR Cheque Note Transaction",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Çek Karnesi",
+   "link_count": 0,
+   "link_to": "TR Cheque Book",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Çek / Risk Sorgusu",
+   "link_count": 0,
+   "link_to": "TR Cheque Inquiry",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link",
+   "dependencies": ""
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reeskont",
+   "link_count": 0,
+   "link_to": "TR Rediscount",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link",
@@ -139,7 +172,7 @@
    "dependencies": ""
   }
  ],
- "modified": "2026-12-13 00:00:00.000000",
+ "modified": "2026-12-13 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Türkiye Paketi",
  "name": "Çek ve Senet",
@@ -197,6 +230,14 @@
    "type": "Report",
    "stats_filter": null,
    "doc_view": ""
+  },
+  {
+   "color": "Purple",
+   "label": "Çek Karneleri",
+   "link_to": "TR Cheque Book",
+   "type": "DocType",
+   "stats_filter": "{\"durum\":\"Aktif\"}",
+   "doc_view": "List"
   }
  ],
  "standard": 1,

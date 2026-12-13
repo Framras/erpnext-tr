@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-13 00:00:00.000000",
+ "creation": "2026-12-13 14:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -28,7 +28,31 @@
   "sb_kural",
   "risk_kapanis_gun",
   "cb_kural",
-  "karsiliksiz_banka_sorumluluk"
+  "karsiliksiz_banka_sorumluluk",
+  "karne_zorunlu",
+  "sb_sorgu",
+  "sorgu_zorunlu_tutar",
+  "sorgu_gecerlilik_gun",
+  "cb_sorgu",
+  "olumsuz_sorguda_engelle",
+  "sb_dv",
+  "dv_uygula",
+  "dv_kapsam",
+  "dv_oran_binde",
+  "dv_azami_tutar",
+  "cb_dv",
+  "dv_gider_hesabi",
+  "dv_borc_hesabi",
+  "sb_reeskont",
+  "alacak_reeskont_hesabi",
+  "borc_reeskont_hesabi",
+  "reeskont_orani",
+  "cb_reeskont",
+  "reeskont_gider_hesabi",
+  "reeskont_gelir_hesabi",
+  "reeskont_cek_dahil",
+  "sb_karekod",
+  "karekod_sablonlari"
  ],
  "fields": [
   {
@@ -181,11 +205,162 @@
    "fieldtype": "Currency",
    "label": "Karşılıksız Çekte Bankanın Sorumlu Olduğu Tutar",
    "description": "5941 sayılı Çek Kanunu m.3: bankanın her çek yaprağı için ödemekle yükümlü olduğu tutar. Her yıl güncellenir; bordroda hatırlatma olarak gösterilir."
+  },
+  {
+   "fieldname": "karne_zorunlu",
+   "fieldtype": "Check",
+   "label": "Verilen Çekte Çek Karnesi Zorunlu",
+   "default": "0",
+   "description": "İşaretliyse verilen her çek bir çek karnesi yaprağından seçilmelidir."
+  },
+  {
+   "fieldname": "sb_sorgu",
+   "fieldtype": "Section Break",
+   "label": "Çek / Risk Sorgusu (Karekodlu Çek Raporu, Findeks)",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sorgu_zorunlu_tutar",
+   "fieldtype": "Currency",
+   "label": "Sorgu Zorunlu Tutar (alınan çek)",
+   "description": "Bu tutar ve üzerindeki alınan çeklerde, giriş öncesi geçerli bir sorgu kaydı aranır. 0 = zorunlu değil."
+  },
+  {
+   "fieldname": "sorgu_gecerlilik_gun",
+   "fieldtype": "Int",
+   "label": "Sorgu Geçerlilik (gün)",
+   "default": "30"
+  },
+  {
+   "fieldname": "cb_sorgu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "olumsuz_sorguda_engelle",
+   "fieldtype": "Check",
+   "label": "Olumsuz Sorguda Girişi Engelle",
+   "default": "0"
+  },
+  {
+   "fieldname": "sb_dv",
+   "fieldtype": "Section Break",
+   "label": "Damga Vergisi",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "dv_uygula",
+   "fieldtype": "Check",
+   "label": "Verilen Belgelerde Damga Vergisi Hesapla",
+   "default": "0",
+   "description": "Oran ve kapsam mevzuata göre şirketçe belirlenir (488 s. DVK ve tabloları). Yalnızca şirketin düzenlediği (verilen) belgelere uygulanır."
+  },
+  {
+   "fieldname": "dv_kapsam",
+   "fieldtype": "Select",
+   "label": "Kapsam",
+   "options": "Senet\nÇek\nÇek ve Senet",
+   "default": "Senet",
+   "depends_on": "dv_uygula"
+  },
+  {
+   "fieldname": "dv_oran_binde",
+   "fieldtype": "Float",
+   "label": "Oran (binde)",
+   "depends_on": "dv_uygula"
+  },
+  {
+   "fieldname": "dv_azami_tutar",
+   "fieldtype": "Currency",
+   "label": "Azami Tutar (0 = yok)",
+   "depends_on": "dv_uygula"
+  },
+  {
+   "fieldname": "cb_dv",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "dv_gider_hesabi",
+   "fieldtype": "Link",
+   "label": "Damga Vergisi Gider Hesabı",
+   "options": "Account",
+   "description": "Örn. 770 / 760.",
+   "depends_on": "dv_uygula"
+  },
+  {
+   "fieldname": "dv_borc_hesabi",
+   "fieldtype": "Link",
+   "label": "Ödenecek Damga Vergisi Hesabı",
+   "options": "Account",
+   "description": "Örn. 360.",
+   "depends_on": "dv_uygula"
+  },
+  {
+   "fieldname": "sb_reeskont",
+   "fieldtype": "Section Break",
+   "label": "Reeskont (122 / 322)",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "alacak_reeskont_hesabi",
+   "fieldtype": "Link",
+   "label": "Alacak Senetleri Reeskontu (122)",
+   "options": "Account",
+   "description": null
+  },
+  {
+   "fieldname": "borc_reeskont_hesabi",
+   "fieldtype": "Link",
+   "label": "Borç Senetleri Reeskontu (322)",
+   "options": "Account",
+   "description": null
+  },
+  {
+   "fieldname": "reeskont_orani",
+   "fieldtype": "Percent",
+   "label": "Varsayılan Reeskont Oranı (%)",
+   "description": "TCMB'nin ilan ettiği oran; değerleme gününde geçerli olanı girin (iç iskontoda hangi oranın kullanılacağı için mevzuatı kontrol edin)."
+  },
+  {
+   "fieldname": "cb_reeskont",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reeskont_gider_hesabi",
+   "fieldtype": "Link",
+   "label": "Reeskont Faiz Giderleri (657)",
+   "options": "Account",
+   "description": null
+  },
+  {
+   "fieldname": "reeskont_gelir_hesabi",
+   "fieldtype": "Link",
+   "label": "Reeskont Faiz Gelirleri (647)",
+   "options": "Account",
+   "description": null
+  },
+  {
+   "fieldname": "reeskont_cek_dahil",
+   "fieldtype": "Check",
+   "label": "Vadeli Çekleri Reeskonta Dahil Et",
+   "default": "1"
+  },
+  {
+   "fieldname": "sb_karekod",
+   "fieldtype": "Section Break",
+   "label": "Karekod Şablonları",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "karekod_sablonlari",
+   "fieldtype": "Table",
+   "label": "Karekod Şablonları",
+   "options": "TR Karekod Template",
+   "description": "Karekodun veri formatı mevzuatta yayımlanmamıştır; bankanızın formatına göre adlandırılmış gruplu düzenli ifade girin. Gruplar: seri_no, banka_kodu, sube_kodu, hesap_no, iban, vkn, tckn, mersis. Şablon eşleşmezse IBAN, VKN/TCKN ve MERSİS otomatik tanınır."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 00:00:00.000000",
+ "modified": "2026-12-13 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Türkiye Paketi",
  "name": "TR Cheque Note Settings",

@@ -1,0 +1,104 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "cek_senet",
+  "yon",
+  "belge_turu",
+  "cari_tipi",
+  "cari",
+  "vade_tarihi",
+  "gun",
+  "nominal",
+  "reeskont"
+ ],
+ "fields": [
+  {
+   "fieldname": "cek_senet",
+   "fieldtype": "Link",
+   "label": "Çek / Senet",
+   "options": "TR Cheque Note",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "yon",
+   "fieldtype": "Data",
+   "label": "Yön",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "belge_turu",
+   "fieldtype": "Data",
+   "label": "Tür",
+   "read_only": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "cari_tipi",
+   "fieldtype": "Data",
+   "label": "Cari Tipi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cari",
+   "fieldtype": "Dynamic Link",
+   "label": "Cari",
+   "options": "cari_tipi",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "vade_tarihi",
+   "fieldtype": "Date",
+   "label": "Vade",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "gun",
+   "fieldtype": "Int",
+   "label": "Gün",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "nominal",
+   "fieldtype": "Currency",
+   "label": "Nominal (TL)",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "reeskont",
+   "fieldtype": "Currency",
+   "label": "Reeskont",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Türkiye Paketi",
+ "name": "TR Rediscount Line",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "istable": 1,
+ "editable_grid": 0
+}

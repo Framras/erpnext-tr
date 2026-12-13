@@ -1,0 +1,257 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sirket",
+  "sorgu_turu",
+  "tarih",
+  "sonuc",
+  "cb_1",
+  "cek_senet",
+  "cari_tipi",
+  "cari",
+  "kesideci_vkn",
+  "kredi_notu",
+  "sb_rapor",
+  "banka_sayisi",
+  "ibraz_edilmemis_adet",
+  "ibraz_edilmemis_tutar",
+  "odenen_adet",
+  "odenen_tutar",
+  "cb_rapor",
+  "karsiliksiz_adet",
+  "karsiliksiz_tutar",
+  "sonradan_odenen_adet",
+  "son_karsiliksiz_tarihi",
+  "hesap_acma_yasagi",
+  "tedbir_kaydi",
+  "iflas",
+  "sb_ek",
+  "rapor_dosyasi",
+  "aciklama",
+  "sorgulayan"
+ ],
+ "fields": [
+  {
+   "fieldname": "sirket",
+   "fieldtype": "Link",
+   "label": "Şirket",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "remember_last_selected_value": 1
+  },
+  {
+   "fieldname": "sorgu_turu",
+   "fieldtype": "Select",
+   "label": "Sorgu Türü",
+   "options": "Karekodlu Çek Raporu\nFindeks Risk Raporu\nFindeks Kredi Notu\nDiğer",
+   "default": "Karekodlu Çek Raporu",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "tarih",
+   "fieldtype": "Date",
+   "label": "Sorgu Tarihi",
+   "default": "Today",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sonuc",
+   "fieldtype": "Select",
+   "label": "Değerlendirme",
+   "options": "\nOlumlu\nDikkat\nOlumsuz",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Karekodlu çek raporunda boş bırakılırsa karşılıksız/yasak/tedbir/iflas bilgisinden belirlenir."
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cek_senet",
+   "fieldtype": "Link",
+   "label": "Çek / Senet",
+   "options": "TR Cheque Note"
+  },
+  {
+   "fieldname": "cari_tipi",
+   "fieldtype": "Select",
+   "label": "Cari Tipi",
+   "options": "Customer\nSupplier",
+   "default": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cari",
+   "fieldtype": "Dynamic Link",
+   "label": "Cari",
+   "options": "cari_tipi",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "kesideci_vkn",
+   "fieldtype": "Data",
+   "label": "Sorgulanan VKN / TCKN"
+  },
+  {
+   "fieldname": "kredi_notu",
+   "fieldtype": "Int",
+   "label": "Findeks Kredi Notu",
+   "depends_on": "eval:doc.sorgu_turu!='Karekodlu Çek Raporu'"
+  },
+  {
+   "fieldname": "sb_rapor",
+   "fieldtype": "Section Break",
+   "label": "Karekodlu Çek Raporu Bilgileri (Tebliğ m.4)",
+   "depends_on": "eval:doc.sorgu_turu=='Karekodlu Çek Raporu'"
+  },
+  {
+   "fieldname": "banka_sayisi",
+   "fieldtype": "Int",
+   "label": "Çek Hesabı Bulunan Banka Sayısı"
+  },
+  {
+   "fieldname": "ibraz_edilmemis_adet",
+   "fieldtype": "Int",
+   "label": "Kaydedilmiş, İbraz Edilmemiş Çek Adedi"
+  },
+  {
+   "fieldname": "ibraz_edilmemis_tutar",
+   "fieldtype": "Currency",
+   "label": "Kaydedilmiş, İbraz Edilmemiş Çek Tutarı"
+  },
+  {
+   "fieldname": "odenen_adet",
+   "fieldtype": "Int",
+   "label": "Son 5 Yılda İbrazda Ödenen Adet"
+  },
+  {
+   "fieldname": "odenen_tutar",
+   "fieldtype": "Currency",
+   "label": "Son 5 Yılda İbrazda Ödenen Tutar"
+  },
+  {
+   "fieldname": "cb_rapor",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "karsiliksiz_adet",
+   "fieldtype": "Int",
+   "label": "Son 5 Yılda Karşılıksız Adet"
+  },
+  {
+   "fieldname": "karsiliksiz_tutar",
+   "fieldtype": "Currency",
+   "label": "Son 5 Yılda Karşılıksız Tutar"
+  },
+  {
+   "fieldname": "sonradan_odenen_adet",
+   "fieldtype": "Int",
+   "label": "Karşılıksızdan Sonra Ödenen Adet"
+  },
+  {
+   "fieldname": "son_karsiliksiz_tarihi",
+   "fieldtype": "Date",
+   "label": "Son Karşılıksız Tarihi"
+  },
+  {
+   "fieldname": "hesap_acma_yasagi",
+   "fieldtype": "Check",
+   "label": "Çek Hesabı Açma Yasağı Var"
+  },
+  {
+   "fieldname": "tedbir_kaydi",
+   "fieldtype": "Check",
+   "label": "Yaprakta Tedbir Kaydı Var"
+  },
+  {
+   "fieldname": "iflas",
+   "fieldtype": "Check",
+   "label": "İflas Kararı Var"
+  },
+  {
+   "fieldname": "sb_ek",
+   "fieldtype": "Section Break",
+   "label": "Ek"
+  },
+  {
+   "fieldname": "rapor_dosyasi",
+   "fieldtype": "Attach",
+   "label": "Rapor (PDF / Ekran Görüntüsü)"
+  },
+  {
+   "fieldname": "aciklama",
+   "fieldtype": "Small Text",
+   "label": "Açıklama"
+  },
+  {
+   "fieldname": "sorgulayan",
+   "fieldtype": "Link",
+   "label": "Sorgulayan",
+   "options": "User",
+   "default": "__user",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Türkiye Paketi",
+ "name": "TR Cheque Inquiry",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "CSQ-.YYYY.-.#####",
+ "naming_rule": "Expression (old style)",
+ "title_field": "cari",
+ "search_fields": "cari,sorgu_turu,tarih"
+}

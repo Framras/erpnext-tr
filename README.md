@@ -57,8 +57,42 @@ borç taahhüdü ayrı). Mutabakat mektubunda çek/senetler bilgi olarak listele
 **Kurallar:** D23 — çek/senet hesabına carisiz kayıt (Hata; kural aktifken Yevmiye ve Ödeme Kaydı
 bunu engeller). D24 — portföy ile GL bakiyesi hesap+cari bazında uyuşmuyor (Uyarı).
 
-**Kapsam dışı:** çek karnesi (yaprak) yönetimi, KKB/Findeks sorgusu, damga vergisi, karekodun
-alanlarına ayrıştırılması, reeskont (122/322) hesaplaması.
+**Çek karnesi (`TR Cheque Book`):** bankadan alınan karne; seri ön eki, ilk numara ve yaprak sayısından
+yapraklar oluşur, aynı banka hesabında çakışan seri engellenir. Verilen çekte karne seçilirse seri no ilk
+boş yapraktan alınır (veya girilen seri karnede aranır); gönderimde yaprak "Kullanıldı", çek iptalinde
+tekrar "Boş" olur. Kullanılmayacak yaprak "İptal"/"Kayıp" işaretlenir. Ayarda "karne zorunlu" seçilebilir.
+
+**Karekod:** Çeklerde Karekod Uygulamasına İlişkin Tebliğ yalnızca sembolojiyi (Data Matrix ECC 200)
+belirler; karekodun veri formatı yayımlanmamıştır. Bu nedenle ayarlara bankanızın formatına göre
+adlandırılmış gruplu düzenli ifade şablonları (`seri_no`, `banka_kodu`, `sube_kodu`, `hesap_no`, `iban`,
+`vkn`, `tckn`, `mersis`) girilir; eşleşmezse IBAN (mod-97), VKN/TCKN (algoritma) ve 16 haneli MERSİS
+otomatik tanınır. Formdaki "Karekod Okut" el tipi okuyucu, yapıştırma veya kamera ile çalışır; yalnızca
+boş alanlar doldurulur, çelişki uyarılır.
+
+**Çek / risk sorgusu (`TR Cheque Inquiry`):** Karekodlu Çek Raporu (Tebliğ m.4 alanları: banka sayısı,
+ibraz edilmemiş, ödenen ve karşılıksız çekler, hesap açma yasağı, tedbir, iflas) veya Findeks sonucu ve
+rapor dosyası kaydedilir. KKB/Findeks kurumsal web servisi KKB ile sözleşme gerektirdiğinden sorgu elle
+girilir; sözleşmesi olan bir entegrasyon `tr_cek_sorgu_saglayici` hook'u ile bağlanabilir. Ayarda tutar
+eşiği verilirse bu tutarın üzerindeki alınan çekler geçerli bir sorgu olmadan portföye alınamaz;
+olumsuz sorguda giriş isteğe bağlı engellenir. Risk raporu son sorgu sonucunu gösterir.
+
+**Damga vergisi:** ayarlarda açılır (varsayılan kapalı); kapsam (senet/çek), oran (binde) ve azami tutar
+şirketçe mevzuata (488 s. DVK ve tabloları) göre girilir. Yalnızca şirketin düzenlediği (verilen)
+belgelerde giriş yevmiyesine gider / 360 satırı eklenir.
+
+**Reeskont (`TR Rediscount`, VUK 281/285):** değerleme günü itibarıyla vadesi gelmemiş alınan
+senetler (isteğe bağlı vadeli çekler; portföy/tahsil/teminattakiler) ve ödenmemiş verilen belgeler
+için iç iskonto: R = A·n·t / (36000 + n·t) (365 gün bazı seçilebilir). Oran değerleme gününde geçerli
+TCMB oranıdır ve elle girilir (iç iskontoda hangi oranın kullanılacağını mevzuattan teyit edin). Kayıt:
+657 / 122 ve 322 / 647; isteğe bağlı ters kayıt (genellikle ertesi gün). İptal iki yevmiyeyi de iptal eder.
+
+**Mutabakat mektubu:** standart yazdırma biçimidir (uygulama dosyasından gelir, migrate düzenlemeyi
+ezmez; özelleştirmek için kopyalayın). Resmî bakiye GL'deki alıcı/satıcı hesap bakiyesidir; döviz ve KDV
+kırılımı açık belgelerden gelir. Party Link AR AP raporu "GL Net Bakiye" ve "GL - Açık Belge Farkı"
+sütunlarıyla mektup öncesi farkı gösterir.
+
+**Kapsam dışı:** KKB/Findeks ile doğrudan elektronik sorgu (sözleşme gerektirir), karekodun bankaya
+özgü formatlarının hazır şablonları, damga vergisi oranlarının mevzuattan otomatik güncellenmesi.
 
 ### Installation
 

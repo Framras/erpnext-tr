@@ -83,6 +83,15 @@ EXPENSE_FIELDS = {
 	"banka_masraf_hesabi": "Banka / Protesto Masraf Hesabı",
 	"iskonto_faiz_hesabi": "İskonto Faiz Gider Hesabı",
 }
+# Diğer ayar hesapları: (etiket, ön ekler) — tür serbest, şirket/yaprak/grup kontrol edilir
+OTHER_ACCOUNT_FIELDS: dict[str, tuple[str, tuple[str, ...]]] = {
+	"dv_gider_hesabi": ("Damga Vergisi Gider Hesabı", ("7", "6")),
+	"dv_borc_hesabi": ("Ödenecek Damga Vergisi Hesabı", ("360",)),
+	"alacak_reeskont_hesabi": ("Alacak Senetleri Reeskontu", ("122", "222")),
+	"borc_reeskont_hesabi": ("Borç Senetleri Reeskontu", ("322", "422")),
+	"reeskont_gider_hesabi": ("Reeskont Faiz Giderleri", ("657",)),
+	"reeskont_gelir_hesabi": ("Reeskont Faiz Gelirleri", ("647",)),
+}
 # Hesap planında çek/senet grubu sayılan ön ekler (ayar yapılmamış şirketlerde de kontrol için)
 INSTRUMENT_PREFIXES = ("101", "103", "121", "221", "321", "421")
 
@@ -112,7 +121,7 @@ def get_settings(company: str, throw: bool = True):
 def required_account(settings, fieldname: str) -> str:
 	acc = settings.get(fieldname)
 	if not acc:
-		label = ACCOUNT_FIELDS.get(fieldname, (EXPENSE_FIELDS.get(fieldname, fieldname),))[0]
+		label = (ACCOUNT_FIELDS.get(fieldname) or OTHER_ACCOUNT_FIELDS.get(fieldname) or (EXPENSE_FIELDS.get(fieldname, fieldname),))[0]
 		frappe.throw(
 			_("Çek/Senet Ayarları ({0}): '{1}' hesabı seçilmemiş. {2}").format(
 				settings.sirket, _(label), get_link_to_form(SETTINGS, settings.name)
@@ -692,3 +701,217 @@ def grouped_open_balances(company: str, date) -> dict[tuple, float]:
 		sign = -1 if s.yon == VERILEN else 1
 		out[(s.hesap, s.cari_tipi, s.cari)] += sign * s.base
 	return out
+
+
+# --------------------------------------------------------------------------- #
+# Karekod ayrıştırma
+# --------------------------------------------------------------------------- #
+# Karekodun veri içeriği (alan sırası, ayraçlar) Çeklerde Karekod Uygulamasına İlişkin Tebliğ'de
+# yayımlanmamıştır; Tebliğ yalnızca sembolojiyi (ISO/IEC 16022 Data Matrix ECC 200) belirler.
+# Bu nedenle iki katman kullanılır:
+#   1) Ayarlardaki banka bazlı şablonlar (adlandırılmış gruplu düzenli ifade),
+#   2) Doğrulanabilen alanların sezgisel tespiti (IBAN mod-97, VKN/TCKN algoritması, MERSİS).
+KAREKOD_GROUPS = ("seri_no", "banka_kodu", "sube_kodu", "hesap_no", "iban", "vkn", "tckn", "mersis")
+
+
+def karekod_ayristir(text: str, company: str | None = None) -> dict:
+	"""Karekod metninden bulunan alanlar: {alan: değer, "kaynak": şablon adı | "sezgisel"}."""
+	import re
+
+	from erpnext_tr.validations import validate_tckn, validate_vkn
+
+	raw = (text or "").strip()
+	if not raw:
+		return {}
+	settings = get_settings(company, throw=False) if company else None
+	for t in (settings.get("karekod_sablonlari") if settings else None) or []:
+		try:
+			m = re.search(t.desen, raw)
+		except re.error as e:
+			frappe.throw(_("Karekod şablonu '{0}' geçersiz: {1}").format(t.aciklama or t.idx, e))
+		if m:
+			out = {k: v for k, v in m.groupdict().items() if v and k in KAREKOD_GROUPS}
+			out["kaynak"] = t.aciklama or _("Şablon {0}").format(t.idx)
+			return _karekod_normalize(out)
+
+	out = {"kaynak": "sezgisel"}
+	compact = re.sub(r"\s", "", raw).upper()
+	m = re.search(r"TR\d{24}", compact)
+	if m:
+		try:
+			out["iban"] = validate_iban(m.group(0))
+			out["banka_kodu"] = bank_code_from_iban(out["iban"])
+		except frappe.ValidationError:
+			frappe.local.message_log = []
+	for num in re.findall(r"(?<!\d)\d{10,16}(?!\d)", raw):
+		if len(num) == 16 and "mersis" not in out:
+			out["mersis"] = num
+		elif len(num) == 11 and "tckn" not in out and validate_tckn(num):
+			out["tckn"] = num
+		elif len(num) == 10 and "vkn" not in out and validate_vkn(num):
+			out["vkn"] = num
+	return _karekod_normalize(out)
+
+
+def _karekod_normalize(out: dict) -> dict:
+	if out.get("banka_kodu"):
+		out["banka"] = find_bank_by_code(out["banka_kodu"])
+	if out.get("mersis") and not out.get("vkn"):
+		# MERSİS: 0 + VKN (10 hane) + 5 hane sıra no
+		cand = out["mersis"][1:11]
+		from erpnext_tr.validations import validate_vkn
+
+		if validate_vkn(cand):
+			out["vkn"] = cand
+	return out
+
+
+@frappe.whitelist()
+def karekod_bilgisi(karekod, sirket=None):
+	frappe.has_permission(INSTRUMENT, "read", throw=True)
+	return karekod_ayristir(karekod, sirket)
+
+
+# --------------------------------------------------------------------------- #
+# Damga vergisi (verilen belgeler; oran ayarlardan, varsayılan kapalı)
+# --------------------------------------------------------------------------- #
+def damga_vergisi_tutari(settings, belge_turu: str, yon: str, tutar_tl: float) -> float:
+	if not settings or not cint(settings.get("dv_uygula")) or yon != VERILEN:
+		return 0.0
+	kapsam = settings.get("dv_kapsam") or "Senet"
+	if kapsam != "Çek ve Senet" and kapsam != belge_turu:
+		return 0.0
+	amt = flt(tutar_tl) * flt(settings.get("dv_oran_binde")) / 1000
+	cap = flt(settings.get("dv_azami_tutar"))
+	if cap and amt > cap:
+		amt = cap
+	return flt(amt, 2)
+
+
+# --------------------------------------------------------------------------- #
+# Reeskont (VUK 281 / 285) — iç iskonto
+# --------------------------------------------------------------------------- #
+def reeskont_tutari(nominal: float, gun: int, oran: float, gun_bazi: int = 360) -> float:
+	"""İç iskonto: R = A·n·t / (B·100 + n·t); A nominal, n gün, t yıllık % oran, B gün bazı (360/365)."""
+	nominal, gun, oran = flt(nominal), cint(gun), flt(oran)
+	if nominal <= 0 or gun <= 0 or oran <= 0:
+		return 0.0
+	base = cint(gun_bazi) or 360
+	return flt(nominal * gun * oran / (base * 100 + gun * oran), 2)
+
+
+# --------------------------------------------------------------------------- #
+# Çek karnesi
+# --------------------------------------------------------------------------- #
+BOOK = "TR Cheque Book"
+LEAF = "TR Cheque Book Leaf"
+INQUIRY = "TR Cheque Inquiry"
+
+
+def find_leaf(book: str, seri_no: str | None):
+	"""Karnedeki boş yaprak: seri_no verilmişse o yaprak, yoksa sıradaki ilk boş yaprak."""
+	filters = {"parent": book, "parenttype": BOOK}
+	if seri_no:
+		filters["seri_no"] = seri_no
+	else:
+		filters["durum"] = "Boş"
+	rows = frappe.get_all(LEAF, filters=filters, fields=["name", "seri_no", "durum", "cek_senet"], order_by="idx asc", limit=1)
+	return rows[0] if rows else None
+
+
+def use_leaf(book: str, seri_no: str, cek_senet: str) -> None:
+	leaf = frappe.db.get_value(LEAF, {"parent": book, "seri_no": seri_no}, ["name", "durum", "cek_senet"], as_dict=True, for_update=True)
+	if not leaf:
+		frappe.throw(_("{0} seri numaralı yaprak {1} karnesinde yok.").format(seri_no, book))
+	if leaf.durum != "Boş" and leaf.cek_senet != cek_senet:
+		frappe.throw(_("{0} seri numaralı yaprak kullanılamaz: {1} {2}").format(seri_no, leaf.durum, leaf.cek_senet or ""))
+	frappe.db.set_value(LEAF, leaf.name, {"durum": "Kullanıldı", "cek_senet": cek_senet, "kullanim_tarihi": today()})
+	_refresh_book_status(book)
+
+
+def release_leaf(book: str, cek_senet: str) -> None:
+	for name in frappe.get_all(LEAF, filters={"parent": book, "cek_senet": cek_senet}, pluck="name"):
+		frappe.db.set_value(LEAF, name, {"durum": "Boş", "cek_senet": None, "kullanim_tarihi": None})
+	_refresh_book_status(book)
+
+
+def _refresh_book_status(book: str) -> None:
+	empty = frappe.db.count(LEAF, {"parent": book, "durum": "Boş"})
+	used = frappe.db.count(LEAF, {"parent": book, "durum": "Kullanıldı"})
+	durum = frappe.db.get_value(BOOK, book, "durum")
+	if durum == "İptal":
+		return
+	frappe.db.set_value(BOOK, book, {"bos_yaprak": empty, "kullanilan_yaprak": used, "durum": "Aktif" if empty else "Bitti"})
+
+
+# --------------------------------------------------------------------------- #
+# Çek / risk sorgusu (Karekodlu çek raporu, Findeks)
+# --------------------------------------------------------------------------- #
+def latest_inquiry(company: str, cek_senet: str | None, party_type: str, party: str, days: int):
+	"""Belge veya cari için son geçerli sorgu (gün sınırı içinde)."""
+	limit = add_days(today(), -cint(days)) if cint(days) else "1900-01-01"
+	base = {"sirket": company, "tarih": [">=", limit]}
+	for filters in ({**base, "cek_senet": cek_senet} if cek_senet else None, {**base, "cari_tipi": party_type, "cari": party}):
+		if not filters:
+			continue
+		rows = frappe.get_all(INQUIRY, filters=filters, fields=["name", "tarih", "sonuc"], order_by="tarih desc, creation desc", limit=1)
+		if rows:
+			return rows[0]
+	return None
+
+
+def check_inquiry_rule(inst, settings) -> str | None:
+	"""Alınan çekte ayardaki tutarın üzerindeyse geçerli sorgu zorunluluğu. Sorgu adını döner."""
+	if inst.yon != ALINAN or inst.belge_turu != CEK or not settings:
+		return None
+	esik = flt(settings.get("sorgu_zorunlu_tutar"))
+	days = cint(settings.get("sorgu_gecerlilik_gun")) or 30
+	q = latest_inquiry(inst.sirket, inst.name, inst.cari_tipi, inst.cari, days)
+	if esik and flt(inst.tutar_tl) >= esik and not q:
+		frappe.throw(
+			_(
+				"{0} ve üzeri alınan çeklerde son {1} gün içinde yapılmış bir çek/risk sorgusu (Karekodlu Çek Raporu "
+				"veya Findeks) zorunludur. Sorgu sonucunu 'TR Cheque Inquiry' kaydına girip tekrar deneyin."
+			).format(frappe.format_value(esik, {"fieldtype": "Currency"}), days),
+			title=_("Çek Sorgusu Gerekli"),
+		)
+	if q and q.sonuc == "Olumsuz" and cint(settings.get("olumsuz_sorguda_engelle")):
+		frappe.throw(_("Son sorgu ({0}) olumsuz; ayarlar gereği belge kabul edilemez.").format(q.name), title=_("Olumsuz Sorgu"))
+	return q.name if q else None
+
+
+@frappe.whitelist()
+def sorgula(cek_senet=None, cari_tipi=None, cari=None, sorgu_turu=None):
+	"""Elektronik sorgu: 'tr_cek_sorgu_saglayici' hook'u tanımlıysa onu çağırır (KKB/Findeks kurumsal
+	sözleşmesi olan entegrasyon uygulamaları için). Yoksa sorgunun elle girileceğini bildirir."""
+	frappe.has_permission(INQUIRY, "create", throw=True)
+	providers = frappe.get_hooks("tr_cek_sorgu_saglayici")
+	if not providers:
+		frappe.throw(
+			_(
+				"Tanımlı bir elektronik sorgu sağlayıcısı yok. KKB/Findeks kurumsal web servisi KKB ile sözleşme "
+				"gerektirir. Sorguyu Findeks (karekodlu çek için mobil uygulama) üzerinden yapıp sonucu ve raporu "
+				"'TR Cheque Inquiry' kaydına girin."
+			),
+			title=_("Elektronik Sorgu Yok"),
+		)
+	return frappe.get_attr(providers[-1])(cek_senet=cek_senet, cari_tipi=cari_tipi, cari=cari, sorgu_turu=sorgu_turu)
+
+
+@frappe.whitelist()
+def get_party_details(cari_tipi, cari):
+	if cari_tipi not in ("Customer", "Supplier"):
+		frappe.throw(_("Cari tipi Customer veya Supplier olmalıdır."))
+	frappe.has_permission(cari_tipi, "read", cari, throw=True)
+	field = "customer_name" if cari_tipi == "Customer" else "supplier_name"
+	return {"cari_adi": frappe.db.get_value(cari_tipi, cari, field), "vkn": frappe.db.get_value(cari_tipi, cari, "tax_id")}
+
+
+@frappe.whitelist()
+def reeskont_varsayilanlari(sirket, tarih=None):
+	st = get_settings(sirket, throw=False)
+	return {
+		"oran": flt(st.reeskont_orani) if st else 0,
+		"cek_dahil": cint(st.reeskont_cek_dahil) if st else 1,
+		"ters_kayit_tarihi": add_days(tarih, 1) if tarih else None,
+	}

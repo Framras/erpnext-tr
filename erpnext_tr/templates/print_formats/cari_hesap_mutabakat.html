@@ -5,7 +5,10 @@
 {%- set d = get_mutabakat_data(company=company, party_type=doc.doctype, party=doc.name, report_date=frappe.form_dict.get("report_date")) -%}
 {%- set ccy = d.company_currency -%}
 {%- macro money(v) -%}{{ frappe.utils.fmt_money(v | abs, currency=ccy) }}{%- endmacro -%}
-{%- set net = d.net_outstanding or 0 -%}
+{#- Resmî bakiye GL'dir (cari hesap bakiyesi); döviz/KDV kırılımı açık belgelerden gelir. -#}
+{%- set rec = d.gl_rec or 0 -%}
+{%- set pay = d.gl_pay or 0 -%}
+{%- set net = d.gl_net or 0 -%}
 
 <style>
 	.mut { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #000; line-height: 1.5; }
@@ -38,9 +41,9 @@
 
 	<table>
 		<tr><th>Hesap / Açıklama</th><th class="n">Tutar ({{ ccy }})</th></tr>
-		<tr><td>120 Alıcılar – Şirketimizin alacağı</td><td class="n">{{ money(d.rec_outstanding) }}</td></tr>
-		{% if d.linked or d.pay_outstanding %}
-		<tr><td>320 Satıcılar – Şirketimizin borcu</td><td class="n">{{ money(d.pay_outstanding) }}</td></tr>
+		<tr><td>Alıcılar hesabı – Şirketimizin alacağı</td><td class="n">{{ money(rec) }}</td></tr>
+		{% if d.linked or pay %}
+		<tr><td>Satıcılar hesabı – Şirketimizin borcu</td><td class="n">{{ money(pay) }}</td></tr>
 		{% endif %}
 		<tr>
 			<th>
@@ -54,7 +57,7 @@
 
 	{% if d.fx_detail or d.kdv_total %}
 	<table>
-		<tr><th colspan="2">Bakiye Ayrıntısı</th></tr>
+		<tr><th colspan="2">Açık Belgelere Göre Ayrıntı</th></tr>
 		<tr><td>TL cinsinden belgeler</td><td class="n">{{ frappe.utils.fmt_money(d.try_native or 0, currency=ccy) }}</td></tr>
 		{% if d.fx_detail %}
 		<tr><td>Döviz cinsinden belgeler (TL karşılığı)</td><td class="n">{{ frappe.utils.fmt_money(d.fx_try or 0, currency=ccy) }}</td></tr>

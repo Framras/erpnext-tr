@@ -18,12 +18,29 @@ frappe.ui.form.on("TR Cheque Note", {
 			if (frm.doc.fatura_turu === "Purchase Invoice") f.supplier = frm.doc.cari;
 			return { filters: f };
 		});
+		frm.set_query("cek_karnesi", () => ({
+			filters: Object.assign(
+				{ sirket: frm.doc.sirket, durum: "Aktif" },
+				frm.doc.sirket_banka_hesabi ? { banka_hesabi: frm.doc.sirket_banka_hesabi } : {}
+			),
+		}));
 		frm.set_query("sirket_banka_hesabi", () => ({
 			filters: { company: frm.doc.sirket, is_company_account: 1 },
 		}));
 	},
 
 	refresh(frm) {
+		if (frm.doc.docstatus === 0 && frm.doc.belge_turu === "Çek") {
+			frm.add_custom_button(__("Karekod Okut"), () => trcs_karekod_dialog(frm));
+		}
+		if (frm.doc.yon === "Alınan" && frm.doc.belge_turu === "Çek" && !frm.is_new()) {
+			frm.add_custom_button(__("Sorgu Ekle"), () =>
+				frappe.new_doc("TR Cheque Inquiry", {
+					sirket: frm.doc.sirket, cek_senet: frm.doc.name, cari_tipi: frm.doc.cari_tipi, cari: frm.doc.cari,
+					kesideci_vkn: frm.doc.kesideci_vkn,
+				})
+			, __("Görüntüle"));
+		}
 		if (frm.doc.docstatus !== 1) return;
 		frappe.call({ method: `${TRCS_API}.get_islem_turleri` }).then((r) => {
 			const map = r.message || {};
@@ -47,7 +64,7 @@ frappe.ui.form.on("TR Cheque Note", {
 	cari(frm) {
 		if (!frm.doc.cari) return;
 		frappe.call({
-			method: "erpnext_tr.türkiye_paketi.doctype.tr_cheque_note.tr_cheque_note.get_party_details",
+			method: `${TRCS_API}.get_party_details`,
 			args: { cari_tipi: frm.doc.cari_tipi, cari: frm.doc.cari },
 		}).then((r) => {
 			frm.set_value("cari_adi", r.message.cari_adi);
@@ -76,6 +93,48 @@ frappe.ui.form.on("TR Cheque Note", {
 		if (frm.doc.belge_turu === "Çek" && !frm.doc.keside_tarihi) frm.set_value("keside_tarihi", frm.doc.vade_tarihi);
 	},
 });
+
+function trcs_apply_karekod(frm, text) {
+	frm.set_value("karekod", text);
+	frappe.call({ method: `${TRCS_API}.karekod_bilgisi`, args: { karekod: text, sirket: frm.doc.sirket } }).then((r) => {
+		const m = r.message || {};
+		const map = { seri_no: "seri_no", iban: "iban", banka: "banka", sube_kodu: "sube_kodu", hesap_no: "hesap_no", mersis: "kesideci_mersis" };
+		const filled = [];
+		Object.entries(map).forEach(([src, dst]) => {
+			if (m[src] && !frm.doc[dst]) { frm.set_value(dst, m[src]); filled.push(dst); }
+		});
+		const vkn = m.vkn || m.tckn;
+		if (vkn && !frm.doc.kesideci_vkn) { frm.set_value("kesideci_vkn", vkn); filled.push("kesideci_vkn"); }
+		frappe.show_alert({
+			message: filled.length
+				? __("Karekoddan dolduruldu ({0}): {1}", [m.kaynak || "", filled.join(", ")])
+				: __("Karekoddan alan çıkarılamadı. Ayarlara bankanızın karekod şablonunu ekleyebilirsiniz."),
+			indicator: filled.length ? "green" : "orange",
+		});
+	});
+}
+
+function trcs_karekod_dialog(frm) {
+	const d = new frappe.ui.Dialog({
+		title: __("Karekod Okut"),
+		fields: [
+			{ fieldname: "karekod", fieldtype: "Small Text", label: __("Karekod Verisi"),
+			  description: __("El tipi karekod okuyucu ile bu alana okutun veya yapıştırın.") },
+		],
+		primary_action_label: __("Uygula"),
+		primary_action(v) { d.hide(); if (v.karekod) trcs_apply_karekod(frm, v.karekod.trim()); },
+	});
+	if (frappe.ui.Scanner) {
+		d.add_custom_action(__("Kamera ile Tara"), () => {
+			new frappe.ui.Scanner({
+				dialog: true, multiple: false,
+				on_scan(data) { d.hide(); trcs_apply_karekod(frm, (data && (data.decodedText || data.result && data.result.text)) || ""); },
+			});
+		});
+	}
+	d.show();
+	setTimeout(() => d.fields_dict.karekod.$input.focus(), 300);
+}
 
 function trcs_islem_dialog(frm, islem, spec) {
 	const ciro = islem === "Ciro Et";
