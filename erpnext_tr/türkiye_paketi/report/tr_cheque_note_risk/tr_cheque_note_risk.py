@@ -106,6 +106,17 @@ def get_data(f):
 			"Customer Credit Limit", filters={"company": f.sirket, "parenttype": "Customer"}, fields=["parent", "credit_limit"]
 		)
 	}
+	# Son çek/risk sorgusu (asıl cariye bağlı tüm cariler)
+	for q in frappe.get_all(
+		cs.INQUIRY, filters={"sirket": f.sirket, "tarih": ["<=", f.tarih]},
+		fields=["cari_tipi", "cari", "tarih", "sonuc", "kredi_notu"], order_by="tarih asc, creation asc",
+	):
+		key = resolve(q.cari_tipi, q.cari, link_map)
+		if key in rows:
+			rows[key].son_sorgu_tarihi, rows[key].son_sorgu_sonucu = q.tarih, q.sonuc
+			if q.kredi_notu:
+				rows[key].kredi_notu = q.kredi_notu
+
 	out = []
 	for key, r in rows.items():
 		r.risk_toplam = r.cari_bakiye + r.cek_senet_risk
@@ -148,4 +159,7 @@ def get_columns(f):
 		cur(_("90+ Gün"), "v90", 105),
 		cur(_("Verilen (Ödenmemiş)"), "verilen", 130),
 		cur(_("Verilen Vadesi Geçmiş"), "verilen_vade_gecmis", 140),
+		{"label": _("Son Sorgu"), "fieldname": "son_sorgu_tarihi", "fieldtype": "Date", "width": 95},
+		{"label": _("Sorgu Sonucu"), "fieldname": "son_sorgu_sonucu", "fieldtype": "Data", "width": 95},
+		{"label": _("Findeks Notu"), "fieldname": "kredi_notu", "fieldtype": "Int", "width": 90},
 	]

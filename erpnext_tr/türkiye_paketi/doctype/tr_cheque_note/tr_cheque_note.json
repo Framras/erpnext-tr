@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-13 00:00:00.000000",
+ "creation": "2026-12-13 14:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -30,6 +30,7 @@
   "seri_no",
   "kesideci",
   "kesideci_vkn",
+  "kesideci_mersis",
   "ciro_zinciri",
   "cb_bilgi1",
   "keside_tarihi",
@@ -50,6 +51,7 @@
   "sube_kodu",
   "hesap_no",
   "karekod",
+  "cek_karnesi",
   "sirket_banka_hesabi",
   "sb_takip",
   "hesap",
@@ -59,6 +61,8 @@
   "ciro_cari_tipi",
   "ciro_cari",
   "giris_yevmiye",
+  "damga_vergisi",
+  "son_sorgu",
   "sb_hareket",
   "hareketler",
   "sb_diger",
@@ -254,6 +258,11 @@
    "label": "Keşideci VKN / TCKN"
   },
   {
+   "fieldname": "kesideci_mersis",
+   "fieldtype": "Data",
+   "label": "Keşideci MERSİS No"
+  },
+  {
    "fieldname": "ciro_zinciri",
    "fieldtype": "Small Text",
    "label": "Önceki Cirantalar",
@@ -369,6 +378,14 @@
    "description": "Karekodlu çekin karekod içeriği."
   },
   {
+   "fieldname": "cek_karnesi",
+   "fieldtype": "Link",
+   "label": "Çek Karnesi",
+   "options": "TR Cheque Book",
+   "depends_on": "eval:doc.yon=='Verilen'",
+   "description": "Seçilirse seri no karnedeki ilk boş yapraktan alınır (veya girilen seri no karnede aranır)."
+  },
+  {
    "fieldname": "sirket_banka_hesabi",
    "fieldtype": "Link",
    "label": "Keşide Edilen Banka Hesabımız",
@@ -438,6 +455,23 @@
    "no_copy": 1
   },
   {
+   "fieldname": "damga_vergisi",
+   "fieldtype": "Currency",
+   "label": "Damga Vergisi",
+   "read_only": 1,
+   "no_copy": 1,
+   "options": "Company:sirket:default_currency"
+  },
+  {
+   "fieldname": "son_sorgu",
+   "fieldtype": "Link",
+   "label": "Son Çek/Risk Sorgusu",
+   "options": "TR Cheque Inquiry",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
    "fieldname": "sb_hareket",
    "fieldtype": "Section Break",
    "label": "Hareketler"
@@ -474,7 +508,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 00:00:00.000000",
+ "modified": "2026-12-13 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Türkiye Paketi",
  "name": "TR Cheque Note",

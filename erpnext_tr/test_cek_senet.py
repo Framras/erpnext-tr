@@ -74,3 +74,41 @@ class TestCekSenetPure(FrappeTestCase):
 	def test_je_rows_reject_currency_mismatch(self) -> None:
 		legs = [cs.leg("102EUR", "dr", 100, "USD", 40), cs.leg("101", "cr", 100, "USD", 40, "Customer", "C1")]
 		self.assertRaises(frappe.ValidationError, cs.build_je_rows, "X", legs, "TRY", {"102EUR": "EUR", "101": "TRY"})
+
+
+class TestCekSenetAdditions(FrappeTestCase):
+	def test_reeskont_ic_iskonto(self) -> None:
+		# A=100.000, n=90 gün, t=%48, 360 gün: 100000*90*48/(36000+90*48) = 10.714,29
+		self.assertEqual(cs.reeskont_tutari(100000, 90, 48), 10714.29)
+		self.assertEqual(cs.reeskont_tutari(100000, 90, 48, 365), round(100000 * 90 * 48 / (36500 + 90 * 48), 2))
+		self.assertEqual(cs.reeskont_tutari(100000, 0, 48), 0)
+		self.assertEqual(cs.reeskont_tutari(100000, -5, 48), 0)
+
+	def test_damga_vergisi(self) -> None:
+		st = frappe._dict(dv_uygula=1, dv_kapsam="Senet", dv_oran_binde=9.48, dv_azami_tutar=0)
+		self.assertEqual(cs.damga_vergisi_tutari(st, cs.SENET, cs.VERILEN, 10000), 94.8)
+		self.assertEqual(cs.damga_vergisi_tutari(st, cs.CEK, cs.VERILEN, 10000), 0)
+		self.assertEqual(cs.damga_vergisi_tutari(st, cs.SENET, cs.ALINAN, 10000), 0)
+		st.dv_azami_tutar = 50
+		self.assertEqual(cs.damga_vergisi_tutari(st, cs.SENET, cs.VERILEN, 10000), 50)
+		st.dv_uygula = 0
+		self.assertEqual(cs.damga_vergisi_tutari(st, cs.SENET, cs.VERILEN, 10000), 0)
+
+	def test_karekod_heuristic(self) -> None:
+		iban = _iban("00010", "0000000000012345")
+		vkn = "1234567890"
+		from erpnext_tr.validations import validate_vkn
+
+		# geçerli bir VKN bul
+		for i in range(10):
+			cand = "123456789" + str(i)
+			if validate_vkn(cand):
+				vkn = cand
+				break
+		data = cs.karekod_ayristir(f"X|{iban}|{vkn}|0{vkn}00001|ABC")
+		self.assertEqual(data["iban"], iban)
+		self.assertEqual(data["banka_kodu"], "00010")
+		self.assertEqual(data["vkn"], vkn)
+		self.assertEqual(data["mersis"], f"0{vkn}00001")
+		self.assertEqual(data["kaynak"], "sezgisel")
+		self.assertEqual(cs.karekod_ayristir(""), {})

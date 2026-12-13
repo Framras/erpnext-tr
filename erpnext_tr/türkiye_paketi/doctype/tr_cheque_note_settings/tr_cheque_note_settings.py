@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-from erpnext_tr.cek_senet import ACCOUNT_FIELDS, EXPENSE_FIELDS, _norm
+from erpnext_tr.cek_senet import ACCOUNT_FIELDS, EXPENSE_FIELDS, OTHER_ACCOUNT_FIELDS, _norm
 
 
 class TRChequeNoteSettings(Document):
@@ -21,6 +21,31 @@ class TRChequeNoteSettings(Document):
 			a = self._account(acc, _(label))
 			if a.root_type != "Expense":
 				frappe.throw(_("{0}: {1} bir gider hesabı olmalıdır.").format(_(label), acc))
+		for field, (label, prefixes) in OTHER_ACCOUNT_FIELDS.items():
+			acc = self.get(field)
+			if not acc:
+				continue
+			a = self._account(acc, _(label))
+			num = _norm(a.account_number)
+			if num and not num.startswith(prefixes):
+				frappe.throw(_("{0}: {1} hesabı {2} grubunda olmalıdır.").format(_(label), acc, "/".join(prefixes)))
+		if self.dv_uygula and (self.dv_oran_binde or 0) <= 0:
+			frappe.throw(_("Damga vergisi uygulanacaksa oran (binde) girilmelidir."))
+		if (self.sorgu_zorunlu_tutar or 0) < 0 or (self.sorgu_gecerlilik_gun or 0) < 0:
+			frappe.throw(_("Sorgu tutarı ve geçerlilik günü negatif olamaz."))
+		for t in self.karekod_sablonlari or []:
+			import re
+
+			try:
+				groups = set(re.compile(t.desen).groupindex)
+			except re.error as e:
+				frappe.throw(_("Karekod şablonu satır {0}: geçersiz düzenli ifade ({1}).").format(t.idx, e))
+			from erpnext_tr.cek_senet import KAREKOD_GROUPS
+
+			if not groups or not groups <= set(KAREKOD_GROUPS):
+				frappe.throw(
+					_("Karekod şablonu satır {0}: grup adları {1} olmalıdır.").format(t.idx, ", ".join(KAREKOD_GROUPS))
+				)
 		if (self.risk_kapanis_gun or 0) < 0:
 			frappe.throw(_("Otomatik risk kapatma günü negatif olamaz."))
 		frappe.flags.pop("tr_cek_senet_cache", None)

@@ -14,6 +14,10 @@ frappe.query_reports["TR Cheque Note Risk"] = {
 		if (["limit_asimi", "karsiliksiz", "vade_gecmis", "verilen_vade_gecmis"].includes(column.fieldname) && data && data[column.fieldname] > 0) {
 			value = `<span style="color:var(--red-600);font-weight:600">${value}</span>`;
 		}
+		if (column.fieldname === "son_sorgu_sonucu" && data && data.son_sorgu_sonucu) {
+			const c = { Olumlu: "green", Dikkat: "orange", Olumsuz: "red" }[data.son_sorgu_sonucu] || "gray";
+			value = `<span style="color:var(--${c}-600);font-weight:600">${value}</span>`;
+		}
 		return value;
 	},
 };

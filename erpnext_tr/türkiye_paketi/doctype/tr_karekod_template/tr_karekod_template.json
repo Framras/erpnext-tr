@@ -1,0 +1,51 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "aciklama",
+  "banka",
+  "desen"
+ ],
+ "fields": [
+  {
+   "fieldname": "aciklama",
+   "fieldtype": "Data",
+   "label": "Açıklama",
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "banka",
+   "fieldtype": "Link",
+   "label": "Banka",
+   "options": "Bank",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "desen",
+   "fieldtype": "Code",
+   "label": "Düzenli İfade",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 5,
+   "description": "Örn. (?P<seri_no>\\d{7})\\|(?P<banka_kodu>\\d{4})\\|(?P<sube_kodu>\\d{5})\\|(?P<hesap_no>\\d+)"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Türkiye Paketi",
+ "name": "TR Karekod Template",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "istable": 1,
+ "editable_grid": 1
+}
