@@ -17,11 +17,10 @@ class TestTaxIdChecksum(FrappeTestCase):
 			s9 = f"{base:09d}"
 			digits = [int(ch) for ch in s9]
 			total = 0
-			for i in range(1, 10):
-				t = (digits[i - 1] + (10 - i)) % 10
-				t = t * (2 ** (10 - i))
-				if t > 9:
-					t = (t % 10) + (t // 10)
+			for i in range(9):
+				t = (digits[i] + 9 - i) % 10
+				if t:
+					t = (t * 2 ** (9 - i)) % 9 or 9
 				total += t
 			check = (10 - (total % 10)) % 10
 			vkn = s9 + str(check)
@@ -30,6 +29,16 @@ class TestTaxIdChecksum(FrappeTestCase):
 				break
 		self.assertTrue(candidates)
 		validate_tax_id_value(candidates[0])
+
+	def test_real_vkns(self) -> None:
+		# Kamuya açık gerçek VKN'ler (e-belge entegratörleri ve test şirketi): algoritma
+		# kendi ürettiği numaralarla değil, gerçek numaralarla sınanır.
+		for vkn in ("3871426936", "4620553774", "7720695921", "9430010885", "1520282974",
+				"6080712084", "3950103335", "4840847211"):
+			self.assertTrue(validate_vkn(vkn), vkn)
+			validate_tax_id_value(vkn)
+		self.assertFalse(validate_vkn("3871426937"))
+		self.assertFalse(validate_vkn("7720695920"))
 
 	def test_invalid_vkn(self) -> None:
 		self.assertFalse(validate_vkn("1111111111"))
@@ -58,3 +67,15 @@ class TestTaxIdChecksum(FrappeTestCase):
 		self.assertFalse(validate_tckn("12345678901"))
 		with self.assertRaises(frappe.ValidationError):
 			validate_tax_id_value("123")
+
+
+class TestPartyFieldReuse(FrappeTestCase):
+	def test_no_duplicate_party_fields(self) -> None:
+		from erpnext_tr.setup import _party_field_owner, mersis_fieldname
+
+		for doctype in ("Customer", "Supplier"):
+			meta = frappe.get_meta(doctype)
+			for ours in ("custom_vergi_dairesi", "custom_mersis_no"):
+				if _party_field_owner(doctype, ours):
+					self.assertFalse(meta.has_field(ours), f"{doctype}.{ours} çift alan")
+			self.assertTrue(meta.has_field(mersis_fieldname(doctype)) or mersis_fieldname(doctype) == "custom_mersis_no")
