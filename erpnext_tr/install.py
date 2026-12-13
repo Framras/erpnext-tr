@@ -16,7 +16,6 @@ def after_migrate() -> None:
 		load_tax_offices_from_csv,
 		setup_closing_chains,
 		setup_custom_fields,
-		setup_kdv_templates,
 		setup_tevkifat_rates,
 		setup_vuk_report_templates,
 	)
@@ -28,5 +27,4 @@ def after_migrate() -> None:
 	load_tax_offices_from_csv()
 	setup_tevkifat_rates()
 	setup_closing_chains()
-	setup_kdv_templates()
 	setup_vuk_report_templates()

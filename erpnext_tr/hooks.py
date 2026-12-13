@@ -81,10 +81,6 @@ fixtures = [
 				"name",
 				"in",
 				[
-					"Customer-custom_vergi_dairesi",
-					"Customer-custom_mersis_no",
-					"Supplier-custom_vergi_dairesi",
-					"Supplier-custom_mersis_no",
 					"Account-custom_kapanis_hesabi",
 					"Account-custom_kapanis_notu",
 					"Company-custom_maliyet_yontemi",

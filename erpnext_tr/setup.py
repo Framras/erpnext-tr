@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Framras and contributors
 # License: MIT
-"""Kurulum: kapanış zincirleri, KDV şablonları, VUK rapor şablonları."""
+"""Kurulum: kapanış zincirleri, KDV şablonları (isteğe bağlı), VUK rapor şablonları."""
 
 from __future__ import annotations
 
@@ -296,8 +296,42 @@ def get_custom_fields() -> dict[str, list[dict[str, Any]]]:
 	}
 
 
+# Başka bir uygulama (ör. trtaxoffices) cari kartına vergi dairesi / MERSİS alanını zaten
+# ekliyorsa paket ikinci bir alan açmaz; mevcut alan kullanılır.
+EXISTING_PARTY_FIELDS = {
+	"custom_vergi_dairesi": ("vergi_dairesi", "tax_office", "custom_tax_office"),
+	"custom_mersis_no": ("mersis_no",),
+}
+
+
+def _party_field_owner(doctype: str, ours: str) -> str | None:
+	"""Aynı amaçlı mevcut alanın adı (paketin kendi alanı hariç); yoksa None."""
+	meta = frappe.get_meta(doctype)
+	for fieldname in EXISTING_PARTY_FIELDS.get(ours, ()):
+		if meta.has_field(fieldname):
+			return fieldname
+	return None
+
+
+def mersis_fieldname(doctype: str) -> str:
+	"""Cari kartında MERSİS numarasının tutulduğu alan."""
+	return _party_field_owner(doctype, "custom_mersis_no") or "custom_mersis_no"
+
+
 def setup_custom_fields() -> None:
-	create_custom_fields(get_custom_fields(), update=True)
+	fields = get_custom_fields()
+	for doctype in ("Customer", "Supplier"):
+		kept = []
+		for df in fields.get(doctype, []):
+			if _party_field_owner(doctype, df["fieldname"]):
+				continue
+			if df.get("insert_after") == "custom_vergi_dairesi" and not any(
+				k["fieldname"] == "custom_vergi_dairesi" for k in kept
+			):
+				df = dict(df, insert_after="tax_id")
+			kept.append(df)
+		fields[doctype] = kept
+	create_custom_fields(fields, update=True)
 
 
 def setup_tevkifat_rates() -> None:
@@ -560,5 +594,6 @@ def after_install() -> None:
 	load_tax_offices_from_csv()
 	setup_tevkifat_rates()
 	setup_closing_chains()
-	setup_kdv_templates()
+	# KDV Item Tax Template'leri otomatik oluşturulmaz (şirketin kendi şablonlarıyla çakışır);
+	# istenirse: bench --site <site> execute erpnext_tr.setup.setup_kdv_templates
 	setup_vuk_report_templates()
