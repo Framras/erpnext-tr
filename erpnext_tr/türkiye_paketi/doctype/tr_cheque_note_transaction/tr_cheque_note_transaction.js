@@ -73,7 +73,10 @@ function trcs_getir(frm) {
 				method: "erpnext_tr.cek_senet.get_uygun_belgeler",
 				args: Object.assign({ sirket: frm.doc.sirket, islem_turu: frm.doc.islem_turu }, values),
 			}).then((r) => {
-				const existing = new Set((frm.doc.kalemler || []).map((k) => k.cek_senet));
+				// yeni formdaki boş satırı at
+				frm.doc.kalemler = (frm.doc.kalemler || []).filter((k) => k.cek_senet);
+				frm.doc.kalemler.forEach((k, i) => (k.idx = i + 1));
+				const existing = new Set(frm.doc.kalemler.map((k) => k.cek_senet));
 				let n = 0;
 				(r.message || []).forEach((b) => {
 					if (existing.has(b.name)) return;
