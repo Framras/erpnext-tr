@@ -1,7 +1,8 @@
 {#- Print Format: Cari Hesap Mutabakat Mektubu (Customer / Supplier)
     Optional URL params: company, report_date. get_mutabakat_data is a jinja method (hooks.py),
     so the letter also renders without a web request (queued e-mail attachments, background PDF). -#}
-{%- set company = frappe.form_dict.get("company") or frappe.defaults.get_user_default("Company") -%}
+{#- company boşsa jinja metodu kullanıcının varsayılan şirketini alır (yazdırma korumalı alanında frappe.defaults yok) -#}
+{%- set company = frappe.form_dict.get("company") -%}
 {%- set d = get_mutabakat_data(company=company, party_type=doc.doctype, party=doc.name, report_date=frappe.form_dict.get("report_date")) -%}
 {%- set ccy = d.company_currency -%}
 {%- macro money(v) -%}{{ frappe.utils.fmt_money(v | abs, currency=ccy) }}{%- endmacro -%}
@@ -41,9 +42,10 @@
 
 	<table>
 		<tr><th>Hesap / Açıklama</th><th class="n">Tutar ({{ ccy }})</th></tr>
-		<tr><td>Alıcılar hesabı – Şirketimizin alacağı</td><td class="n">{{ money(rec) }}</td></tr>
+		{#- Hesap ters bakiye verebilir (ör. faturasız alınan çek = avans); etiket bakiyenin yönüne göre. -#}
+		<tr><td>Alıcılar hesabı – {% if rec < 0 %}Alacak (avans) bakiyesi: Şirketimizin borcu{% else %}Şirketimizin alacağı{% endif %}</td><td class="n">{{ money(rec) }}</td></tr>
 		{% if d.linked or pay %}
-		<tr><td>Satıcılar hesabı – Şirketimizin borcu</td><td class="n">{{ money(pay) }}</td></tr>
+		<tr><td>Satıcılar hesabı – {% if pay < 0 %}Borç (avans) bakiyesi: Şirketimizin alacağı{% else %}Şirketimizin borcu{% endif %}</td><td class="n">{{ money(pay) }}</td></tr>
 		{% endif %}
 		<tr>
 			<th>

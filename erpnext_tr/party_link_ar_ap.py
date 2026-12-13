@@ -669,6 +669,15 @@ def mahsup_journal_entry(company, primary_role, primary_party, posting_date=None
 @frappe.whitelist()
 def get_mutabakat_data(company, party_type, party, report_date=None):
 	frappe.has_permission(party_type, "read", party, throw=True)
+	if not company:
+		company = frappe.defaults.get_user_default("Company") or frappe.db.get_single_value(
+			"Global Defaults", "default_company"
+		)
+		if not company:
+			companies = frappe.get_all("Company", pluck="name", limit=2)
+			company = companies[0] if len(companies) == 1 else None
+	if not company:
+		frappe.throw(_("Mutabakat mektubu için şirket belirlenemedi; kullanıcı varsayılan şirketini ayarlayın veya adrese ?company=... ekleyin."))
 	link_map = get_party_link_map()
 	role, primary = resolve(party_type, party, link_map)
 
@@ -693,7 +702,7 @@ def get_mutabakat_data(company, party_type, party, report_date=None):
 		party_name=party_label(party_type, party),
 		party_tax_id=frappe.db.get_value(party_type, party, "tax_id"),
 		linked_counterparts=[
-			f"{t}: {p}"
+			f"{_(t)}: {p} ({party_label(t, p)})"
 			for (t, p), v in link_map.items()
 			if v == (role, primary) and (t, p) != (party_type, party)
 		],
