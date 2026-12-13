@@ -4,3 +4,4 @@
 [post_model_sync]
 erpnext_tr.patches.v1_0.standard_mutabakat_print_formats
 erpnext_tr.patches.v1_0.set_balance_must_be
+erpnext_tr.patches.v1_0.remove_duplicate_party_fields

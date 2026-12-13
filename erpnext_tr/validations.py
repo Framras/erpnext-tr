@@ -29,16 +29,16 @@ def validate_vkn(value: str) -> bool:
 	"""VKN algoritması (10 hane)."""
 	if not value or len(value) != 10 or not value.isdigit():
 		return False
+	# GİB algoritması: her hane için (d + 9 - i) % 10, sıfır değilse (x * 2^(9-i)) % 9
+	# (sonuç 0 ise 9); toplamın 10'a tamamlayanı son hanedir.
 	digits = [int(ch) for ch in value]
 	total = 0
-	for i in range(1, 10):
-		t = (digits[i - 1] + (10 - i)) % 10
-		t = t * (2 ** (10 - i))
-		if t > 9:
-			t = (t % 10) + (t // 10)
+	for i in range(9):
+		t = (digits[i] + 9 - i) % 10
+		if t:
+			t = (t * 2 ** (9 - i)) % 9 or 9
 		total += t
-	check = (10 - (total % 10)) % 10
-	return check == digits[9]
+	return (10 - total % 10) % 10 == digits[9]
 
 
 def validate_tax_id_value(tax_id: str | None) -> None:
@@ -89,7 +89,9 @@ def warn_mersis_tax_consistency(tax_id: str | None, mersis_no: str | None) -> No
 def validate_party(doc, method: str | None = None) -> None:
 	"""Customer / Supplier validate hook."""
 	validate_tax_id_value(doc.get("tax_id"))
-	mersis = doc.get("custom_mersis_no")
+	from erpnext_tr.setup import mersis_fieldname
+
+	mersis = doc.get(mersis_fieldname(doc.doctype))
 	validate_mersis_no(mersis)
 	warn_mersis_tax_consistency(doc.get("tax_id"), mersis)
 
