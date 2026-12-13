@@ -1,0 +1,272 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sirket",
+  "islem_turu",
+  "belge_turu",
+  "cb_1",
+  "tarih",
+  "toplam",
+  "yevmiye",
+  "sb_karsi",
+  "banka_hesabi",
+  "kur",
+  "cb_karsi",
+  "karsi_cari_tipi",
+  "karsi_cari",
+  "karsi_cari_hesabi",
+  "sb_masraf",
+  "masraf_tutari",
+  "masraf_hesabi",
+  "masrafi_cariye_yansit",
+  "cb_masraf",
+  "iskonto_faizi",
+  "faiz_hesabi",
+  "sb_kalem",
+  "kalemler",
+  "sb_diger",
+  "aciklama",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "sirket",
+   "fieldtype": "Link",
+   "label": "Şirket",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "remember_last_selected_value": 1
+  },
+  {
+   "fieldname": "islem_turu",
+   "fieldtype": "Select",
+   "label": "İşlem Türü",
+   "options": "Tahsile Ver\nTeminata Ver\nPortföye Geri Al\nTahsil Et\nCiro Et\nCirodan Geri Al\nİskontoya Ver\nKarşılıksız / Protestolu\nCariye İade Et\nRiski Kapat\nÖdeme Yap\nİade Al",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "belge_turu",
+   "fieldtype": "Select",
+   "label": "Belge Türü (filtre)",
+   "options": "\nÇek\nSenet"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tarih",
+   "fieldtype": "Date",
+   "label": "Tarih",
+   "default": "Today",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "toplam",
+   "fieldtype": "Currency",
+   "label": "Toplam",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "yevmiye",
+   "fieldtype": "Link",
+   "label": "Yevmiye",
+   "options": "Journal Entry",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sb_karsi",
+   "fieldtype": "Section Break",
+   "label": "Banka / Karşı Taraf"
+  },
+  {
+   "fieldname": "banka_hesabi",
+   "fieldtype": "Link",
+   "label": "Banka / Kasa Hesabı",
+   "options": "Account",
+   "description": "Tahsil, tahsile/teminata/iskontoya verme ve ödeme işlemlerinde zorunlu; masraf bu hesaptan düşer."
+  },
+  {
+   "fieldname": "kur",
+   "fieldtype": "Float",
+   "label": "İşlem Kuru",
+   "precision": "9",
+   "description": "Dövizli belgelerde banka tarafı bu kurla kaydedilir; fark kur farkı hesabına gider. Boşsa belge kuru."
+  },
+  {
+   "fieldname": "cb_karsi",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "karsi_cari_tipi",
+   "fieldtype": "Select",
+   "label": "Ciro Edilen Cari Tipi",
+   "options": "Supplier\nCustomer",
+   "default": "Supplier",
+   "depends_on": "eval:doc.islem_turu=='Ciro Et'",
+   "mandatory_depends_on": "eval:doc.islem_turu=='Ciro Et'"
+  },
+  {
+   "fieldname": "karsi_cari",
+   "fieldtype": "Dynamic Link",
+   "label": "Ciro Edilen Cari",
+   "options": "karsi_cari_tipi",
+   "depends_on": "eval:doc.islem_turu=='Ciro Et'",
+   "mandatory_depends_on": "eval:doc.islem_turu=='Ciro Et'"
+  },
+  {
+   "fieldname": "karsi_cari_hesabi",
+   "fieldtype": "Link",
+   "label": "Ciro Edilen Cari Hesabı",
+   "options": "Account",
+   "depends_on": "eval:doc.islem_turu=='Ciro Et'"
+  },
+  {
+   "fieldname": "sb_masraf",
+   "fieldtype": "Section Break",
+   "label": "Masraf / Faiz",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "masraf_tutari",
+   "fieldtype": "Currency",
+   "label": "Masraf Tutarı",
+   "options": "Company:sirket:default_currency",
+   "description": "Banka tahsil komisyonu, protesto/noter masrafı vb. (şirket para birimi)."
+  },
+  {
+   "fieldname": "masraf_hesabi",
+   "fieldtype": "Link",
+   "label": "Masraf Hesabı",
+   "options": "Account",
+   "description": "Boşsa ayarlardaki masraf hesabı."
+  },
+  {
+   "fieldname": "masrafi_cariye_yansit",
+   "fieldtype": "Check",
+   "label": "Masrafı Cariye Yansıt",
+   "default": "0",
+   "description": "Masraf gider yerine belgenin carisine borç yazılır (tüm satırlar aynı cariye ait olmalı)."
+  },
+  {
+   "fieldname": "cb_masraf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "iskonto_faizi",
+   "fieldtype": "Currency",
+   "label": "İskonto Faizi",
+   "options": "Company:sirket:default_currency",
+   "depends_on": "eval:doc.islem_turu=='İskontoya Ver'"
+  },
+  {
+   "fieldname": "faiz_hesabi",
+   "fieldtype": "Link",
+   "label": "Faiz Gider Hesabı",
+   "options": "Account",
+   "depends_on": "eval:doc.islem_turu=='İskontoya Ver'"
+  },
+  {
+   "fieldname": "sb_kalem",
+   "fieldtype": "Section Break",
+   "label": "Belgeler"
+  },
+  {
+   "fieldname": "kalemler",
+   "fieldtype": "Table",
+   "label": "Belgeler",
+   "options": "TR Cheque Note Transaction Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_diger",
+   "fieldtype": "Section Break",
+   "label": "Diğer"
+  },
+  {
+   "fieldname": "aciklama",
+   "fieldtype": "Small Text",
+   "label": "Açıklama"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "TR Cheque Note Transaction",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Türkiye Paketi",
+ "name": "TR Cheque Note Transaction",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "is_submittable": 1,
+ "autoname": "CSB-.YYYY.-.#####",
+ "naming_rule": "Expression (old style)",
+ "title_field": "islem_turu",
+ "search_fields": "islem_turu,tarih"
+}

@@ -1,0 +1,537 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sirket",
+  "belge_turu",
+  "yon",
+  "durum",
+  "cb_1",
+  "kayit_tarihi",
+  "vade_tarihi",
+  "acilis_kaydi",
+  "cb_2",
+  "tutar",
+  "para_birimi",
+  "kur",
+  "tutar_tl",
+  "acik_tutar",
+  "sb_cari",
+  "cari_tipi",
+  "cari",
+  "cari_adi",
+  "cb_cari",
+  "cari_hesabi",
+  "fatura_turu",
+  "fatura",
+  "sb_bilgi",
+  "seri_no",
+  "kesideci",
+  "kesideci_vkn",
+  "ciro_zinciri",
+  "cb_bilgi1",
+  "keside_tarihi",
+  "keside_yeri",
+  "odeme_yeri",
+  "ayni_yer",
+  "ibraz_son_tarihi",
+  "cb_bilgi2",
+  "senet_turu",
+  "kefil",
+  "kefil_vkn",
+  "sb_banka",
+  "iban",
+  "banka",
+  "banka_kodu",
+  "cb_banka",
+  "sube_adi",
+  "sube_kodu",
+  "hesap_no",
+  "karekod",
+  "sirket_banka_hesabi",
+  "sb_takip",
+  "hesap",
+  "bulundugu_banka_hesabi",
+  "son_islem_tarihi",
+  "cb_takip",
+  "ciro_cari_tipi",
+  "ciro_cari",
+  "giris_yevmiye",
+  "sb_hareket",
+  "hareketler",
+  "sb_diger",
+  "aciklama",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "sirket",
+   "fieldtype": "Link",
+   "label": "Şirket",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "remember_last_selected_value": 1
+  },
+  {
+   "fieldname": "belge_turu",
+   "fieldtype": "Select",
+   "label": "Belge Türü",
+   "options": "Çek\nSenet",
+   "default": "Çek",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "yon",
+   "fieldtype": "Select",
+   "label": "Yön",
+   "options": "Alınan\nVerilen",
+   "default": "Alınan",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "durum",
+   "fieldtype": "Select",
+   "label": "Durum",
+   "options": "Taslak\nPortföyde\nTahsilde\nTeminatta\nİskontoda\nCiro Edildi\nTahsil Edildi\nKarşılıksız\nİade Edildi\nKapandı\nVerildi\nÖdendi\nİade Alındı\nİptal",
+   "default": "Taslak",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "kayit_tarihi",
+   "fieldtype": "Date",
+   "label": "Giriş Tarihi",
+   "default": "Today",
+   "reqd": 1
+  },
+  {
+   "fieldname": "vade_tarihi",
+   "fieldtype": "Date",
+   "label": "Vade Tarihi",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Çekte keşide tarihi (ileri tarihli çekte vade olarak kullanılan tarih)."
+  },
+  {
+   "fieldname": "acilis_kaydi",
+   "fieldtype": "Check",
+   "label": "Açılış Kaydı (yevmiye oluşturma)",
+   "default": "0",
+   "description": "Muhasebede bakiyesi zaten bulunan (cari bilgili) belgeleri portföye almak için. Giriş yevmiyesi oluşturulmaz."
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tutar",
+   "fieldtype": "Currency",
+   "label": "Tutar",
+   "options": "para_birimi",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "para_birimi",
+   "fieldtype": "Link",
+   "label": "Para Birimi",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "kur",
+   "fieldtype": "Float",
+   "label": "Kur",
+   "default": "1",
+   "precision": "9",
+   "description": "Belge para birimi şirket para biriminden farklıysa giriş günü kuru."
+  },
+  {
+   "fieldname": "tutar_tl",
+   "fieldtype": "Currency",
+   "label": "Tutar (Şirket Para Birimi)",
+   "read_only": 1,
+   "options": "Company:sirket:default_currency"
+  },
+  {
+   "fieldname": "acik_tutar",
+   "fieldtype": "Currency",
+   "label": "Açık Tutar",
+   "read_only": 1,
+   "no_copy": 1,
+   "options": "para_birimi",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "sb_cari",
+   "fieldtype": "Section Break",
+   "label": "Cari"
+  },
+  {
+   "fieldname": "cari_tipi",
+   "fieldtype": "Select",
+   "label": "Cari Tipi",
+   "options": "Customer\nSupplier",
+   "default": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cari",
+   "fieldtype": "Dynamic Link",
+   "label": "Cari",
+   "options": "cari_tipi",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Alınan belgede belgeyi veren, verilen belgede lehtar."
+  },
+  {
+   "fieldname": "cari_adi",
+   "fieldtype": "Data",
+   "label": "Cari Adı",
+   "read_only": 1,
+   "in_global_search": 1
+  },
+  {
+   "fieldname": "cb_cari",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cari_hesabi",
+   "fieldtype": "Link",
+   "label": "Cari Hesap",
+   "options": "Account",
+   "description": "Boşsa carinin varsayılan alacak/borç hesabı."
+  },
+  {
+   "fieldname": "fatura_turu",
+   "fieldtype": "Select",
+   "label": "Fatura Türü",
+   "options": "\nSales Invoice\nPurchase Invoice"
+  },
+  {
+   "fieldname": "fatura",
+   "fieldtype": "Dynamic Link",
+   "label": "Kapatılacak Fatura",
+   "options": "fatura_turu",
+   "description": "Seçilirse giriş yevmiyesi bu faturaya eşleştirilir."
+  },
+  {
+   "fieldname": "sb_bilgi",
+   "fieldtype": "Section Break",
+   "label": "Çek / Senet Bilgileri"
+  },
+  {
+   "fieldname": "seri_no",
+   "fieldtype": "Data",
+   "label": "Seri / Senet No",
+   "in_standard_filter": 1,
+   "in_global_search": 1
+  },
+  {
+   "fieldname": "kesideci",
+   "fieldtype": "Data",
+   "label": "Keşideci / Borçlu",
+   "in_global_search": 1
+  },
+  {
+   "fieldname": "kesideci_vkn",
+   "fieldtype": "Data",
+   "label": "Keşideci VKN / TCKN"
+  },
+  {
+   "fieldname": "ciro_zinciri",
+   "fieldtype": "Small Text",
+   "label": "Önceki Cirantalar",
+   "depends_on": "eval:doc.yon=='Alınan'"
+  },
+  {
+   "fieldname": "cb_bilgi1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "keside_tarihi",
+   "fieldtype": "Date",
+   "label": "Keşide Tarihi"
+  },
+  {
+   "fieldname": "keside_yeri",
+   "fieldtype": "Data",
+   "label": "Keşide Yeri"
+  },
+  {
+   "fieldname": "odeme_yeri",
+   "fieldtype": "Data",
+   "label": "Ödeme Yeri"
+  },
+  {
+   "fieldname": "ayni_yer",
+   "fieldtype": "Check",
+   "label": "Keşide ve ödeme yeri aynı",
+   "default": "1",
+   "depends_on": "eval:doc.belge_turu=='Çek'",
+   "description": "TTK 796: aynı yerde 10 gün, farklı yerde 1 ay ibraz süresi."
+  },
+  {
+   "fieldname": "ibraz_son_tarihi",
+   "fieldtype": "Date",
+   "label": "Son İbraz Tarihi",
+   "read_only": 1,
+   "depends_on": "eval:doc.belge_turu=='Çek'"
+  },
+  {
+   "fieldname": "cb_bilgi2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "senet_turu",
+   "fieldtype": "Select",
+   "label": "Senet Türü",
+   "options": "Bono\nPoliçe",
+   "default": "Bono",
+   "depends_on": "eval:doc.belge_turu=='Senet'"
+  },
+  {
+   "fieldname": "kefil",
+   "fieldtype": "Data",
+   "label": "Avalist (Kefil)",
+   "depends_on": "eval:doc.belge_turu=='Senet'"
+  },
+  {
+   "fieldname": "kefil_vkn",
+   "fieldtype": "Data",
+   "label": "Avalist VKN / TCKN",
+   "depends_on": "eval:doc.belge_turu=='Senet'"
+  },
+  {
+   "fieldname": "sb_banka",
+   "fieldtype": "Section Break",
+   "label": "Banka Bilgileri",
+   "depends_on": "eval:doc.belge_turu=='Çek'"
+  },
+  {
+   "fieldname": "iban",
+   "fieldtype": "Data",
+   "label": "IBAN",
+   "description": "Girilirse banka, IBAN'daki TCMB banka kodundan bulunur."
+  },
+  {
+   "fieldname": "banka",
+   "fieldtype": "Link",
+   "label": "Muhatap Banka",
+   "options": "Bank",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "banka_kodu",
+   "fieldtype": "Data",
+   "label": "TCMB Banka Kodu",
+   "read_only": 1,
+   "fetch_from": "banka.custom_tcmb_banka_kodu"
+  },
+  {
+   "fieldname": "cb_banka",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sube_adi",
+   "fieldtype": "Data",
+   "label": "Şube"
+  },
+  {
+   "fieldname": "sube_kodu",
+   "fieldtype": "Data",
+   "label": "Şube Kodu"
+  },
+  {
+   "fieldname": "hesap_no",
+   "fieldtype": "Data",
+   "label": "Hesap No"
+  },
+  {
+   "fieldname": "karekod",
+   "fieldtype": "Small Text",
+   "label": "Karekod Verisi",
+   "description": "Karekodlu çekin karekod içeriği."
+  },
+  {
+   "fieldname": "sirket_banka_hesabi",
+   "fieldtype": "Link",
+   "label": "Keşide Edilen Banka Hesabımız",
+   "options": "Bank Account",
+   "depends_on": "eval:doc.yon=='Verilen'"
+  },
+  {
+   "fieldname": "sb_takip",
+   "fieldtype": "Section Break",
+   "label": "Takip",
+   "collapsible": 0
+  },
+  {
+   "fieldname": "hesap",
+   "fieldtype": "Link",
+   "label": "Bulunduğu Hesap",
+   "options": "Account",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "bulundugu_banka_hesabi",
+   "fieldtype": "Link",
+   "label": "Bulunduğu Banka",
+   "options": "Account",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "son_islem_tarihi",
+   "fieldtype": "Date",
+   "label": "Son İşlem Tarihi",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "cb_takip",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ciro_cari_tipi",
+   "fieldtype": "Select",
+   "label": "Ciro Edilen Cari Tipi",
+   "options": "\nCustomer\nSupplier",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "ciro_cari",
+   "fieldtype": "Dynamic Link",
+   "label": "Ciro Edilen Cari",
+   "options": "ciro_cari_tipi",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "giris_yevmiye",
+   "fieldtype": "Link",
+   "label": "Giriş Yevmiyesi",
+   "options": "Journal Entry",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sb_hareket",
+   "fieldtype": "Section Break",
+   "label": "Hareketler"
+  },
+  {
+   "fieldname": "hareketler",
+   "fieldtype": "Table",
+   "label": "Hareketler",
+   "options": "TR Cheque Note Movement",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "sb_diger",
+   "fieldtype": "Section Break",
+   "label": "Diğer"
+  },
+  {
+   "fieldname": "aciklama",
+   "fieldtype": "Small Text",
+   "label": "Açıklama",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "TR Cheque Note",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Türkiye Paketi",
+ "name": "TR Cheque Note",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "is_submittable": 1,
+ "search_fields": "cari_adi,seri_no,vade_tarihi,tutar",
+ "title_field": "cari_adi",
+ "show_title_field_in_link": 0,
+ "naming_rule": "By script"
+}

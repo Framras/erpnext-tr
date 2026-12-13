@@ -1,0 +1,146 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tarih",
+  "islem",
+  "onceki_durum",
+  "yeni_durum",
+  "tutar",
+  "kalan_tutar",
+  "hesap",
+  "karsi_cari_tipi",
+  "karsi_cari",
+  "islem_belgesi",
+  "yevmiye",
+  "aciklama",
+  "iptal",
+  "onceki_degerler"
+ ],
+ "fields": [
+  {
+   "fieldname": "tarih",
+   "fieldtype": "Date",
+   "label": "Tarih",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "islem",
+   "fieldtype": "Data",
+   "label": "İşlem",
+   "in_list_view": 1,
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "onceki_durum",
+   "fieldtype": "Data",
+   "label": "Önceki Durum",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "yeni_durum",
+   "fieldtype": "Data",
+   "label": "Yeni Durum",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "tutar",
+   "fieldtype": "Currency",
+   "label": "İşlem Tutarı",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "kalan_tutar",
+   "fieldtype": "Currency",
+   "label": "Kalan (Hesapta)",
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "hesap",
+   "fieldtype": "Link",
+   "label": "Hesap",
+   "options": "Account",
+   "in_list_view": 1,
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "karsi_cari_tipi",
+   "fieldtype": "Data",
+   "label": "Karşı Cari Tipi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "karsi_cari",
+   "fieldtype": "Dynamic Link",
+   "label": "Karşı Cari",
+   "options": "karsi_cari_tipi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "islem_belgesi",
+   "fieldtype": "Link",
+   "label": "Bordro",
+   "options": "TR Cheque Note Transaction",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "yevmiye",
+   "fieldtype": "Link",
+   "label": "Yevmiye",
+   "options": "Journal Entry",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "aciklama",
+   "fieldtype": "Data",
+   "label": "Açıklama",
+   "read_only": 1
+  },
+  {
+   "fieldname": "iptal",
+   "fieldtype": "Check",
+   "label": "İptal Edildi",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "onceki_degerler",
+   "fieldtype": "Code",
+   "label": "Önceki Değerler",
+   "hidden": 1,
+   "options": "JSON",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Türkiye Paketi",
+ "name": "TR Cheque Note Movement",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "istable": 1,
+ "editable_grid": 0
+}
